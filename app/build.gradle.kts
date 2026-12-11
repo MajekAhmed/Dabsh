@@ -12,9 +12,9 @@ android {
         applicationId = "com.majek.dabsh"
         minSdk = 21
         targetSdk = 36
-        // 3 / 1.2: the design-system build. 2 / 1.1 is the one parked for Play.
-        versionCode = 3
-        versionName = "1.2"
+        // 4 / 1.3: the new flow (splash, mode, setup steps, split board, popups, share card).
+        versionCode = 4
+        versionName = "1.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

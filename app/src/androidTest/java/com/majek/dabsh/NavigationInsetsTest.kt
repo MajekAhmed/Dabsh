@@ -5,7 +5,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -84,24 +83,39 @@ class NavigationInsetsTest {
         out.toString().lines().firstOrNull { it.contains("[x]") } ?: out.toString().take(80)
     }.getOrElse { "غير معروف" }
 
-    @Test
-    fun a_homeBottomControlIsTappable() {
-        shot("home-top-${navMode().hashCode()}")
-        rule.onNodeWithTag("privacy-link").performScrollTo().performClick()
-        rule.waitUntil(20_000) {
-            rule.onAllNodesWithTag("privacy-screen").fetchSemanticsNodes().isNotEmpty()
+    private fun awaitTag(tag: String, timeoutMs: Long = 40_000) {
+        rule.waitUntil(timeoutMs) {
+            rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
         }
-        shot("home-bottom-privacy-tapped")
+    }
+
+    private fun startThreePlayers() {
+        awaitTag("mode-solo")
+        rule.onNodeWithTag("mode-solo").performClick()
+        rule.onNodeWithTag("mode-next").performClick()
+        awaitTag("players-3")
+        rule.onNodeWithTag("players-3").performClick()
+        rule.onNodeWithTag("names-next").performClick()
+        awaitTag("target-100")
+        rule.onNodeWithTag("start").performClick()
+        awaitTag("player-2")
+    }
+
+    @Test
+    fun a_modeScreenBottomControlIsTappable() {
+        awaitTag("mode-solo")
+        shot("mode-top-${navMode().hashCode()}")
+        rule.onNodeWithTag("privacy-link").performClick()
+        awaitTag("privacy-screen")
+        shot("mode-bottom-privacy-tapped")
     }
 
     @Test
     fun b_privacyScreenIsFullyReadable() {
-        rule.onNodeWithTag("privacy-link").performScrollTo().performClick()
-        rule.waitUntil(20_000) {
-            rule.onAllNodesWithTag("privacy-screen").fetchSemanticsNodes().isNotEmpty()
-        }
+        awaitTag("mode-solo")
+        rule.onNodeWithTag("privacy-link").performClick()
+        awaitTag("privacy-screen")
         shot("privacy-top")
-        // The tagged node IS the scroll container, so it has no scrollable parent: swipe on it.
         repeat(4) {
             rule.onNodeWithTag("privacy-screen").performTouchInput { swipeUp() }
             rule.waitForIdle()
@@ -110,14 +124,15 @@ class NavigationInsetsTest {
     }
 
     @Test
-    fun c_gameBottomButtonsAreTappable() {
-        rule.onNodeWithTag("players-3").performScrollTo().performClick()
-        rule.onNodeWithTag("start").performScrollTo().performClick()
-        rule.waitUntil(20_000) {
-            rule.onAllNodesWithTag("player-2").fetchSemanticsNodes().isNotEmpty()
-        }
-        shot("game-top")
-        rule.onNodeWithTag("reset").performScrollTo().performClick()
-        shot("game-bottom-reset-tapped")
+    fun c_boardAndPopupSitAboveTheSystemBar() {
+        startThreePlayers()
+        shot("board-three-players")
+        rule.onNodeWithTag("player-2").performClick()
+        awaitTag("round-value")
+        rule.onNodeWithTag("key-1").performClick()
+        rule.onNodeWithTag("key-2").performClick()
+        rule.onNodeWithTag("key-ok").performClick()
+        rule.waitForIdle()
+        shot("board-after-round")
     }
 }
