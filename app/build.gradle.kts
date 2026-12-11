@@ -12,9 +12,10 @@ android {
         applicationId = "com.majek.dabsh"
         minSdk = 21
         targetSdk = 36
-        // 5 / 1.4: the typed target, rematch, text share, landscape board, ads consent.
-        versionCode = 5
-        versionName = "1.4"
+        // 6 / 1.4.1: the board stacks in portrait again (it was splitting 2-player portrait
+        // games into two columns), plus the typed target, rematch, text share and ads consent.
+        versionCode = 6
+        versionName = "1.4.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

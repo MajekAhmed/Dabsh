@@ -17,7 +17,7 @@ mkdir -p shots-small
 
 set +e
 ./gradlew connectedDebugAndroidTest \
-  -Pandroid.testInstrumentationRunnerArguments.class=com.majek.dabsh.SmallScreenShotsTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=com.majek.dabsh.SmallScreenShotsTest,com.majek.dabsh.BoardOrientationTest \
   --no-daemon
 status=$?
 set -e

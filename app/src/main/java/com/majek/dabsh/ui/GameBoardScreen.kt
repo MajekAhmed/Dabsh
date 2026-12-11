@@ -95,8 +95,12 @@ fun GameBoardScreen(
 
     AppFrame {
         BoxWithConstraints(Modifier.fillMaxSize()) {
+            // The screen decides the split, never the number of players: a 2-player game in
+            // portrait is one stripe above the other, and only a landscape screen puts them side
+            // by side. (The first version asked the same question backwards and split portrait
+            // games into two columns, which is what the owner saw on his phone.)
             val landscape = maxWidth > maxHeight
-            val rows = if (landscape) gridRows(count) else listOf(vm.sides.indices.toList())
+            val rows = boardRows(count, landscape)
 
             Column(Modifier.fillMaxSize()) {
                 rows.forEachIndexed { rowIndex, row ->
@@ -143,10 +147,15 @@ fun GameBoardScreen(
 }
 
 /**
- * Two sides share a row in landscape; three or four sit in a 2x2 grid, the last cell left empty
- * so every stripe keeps the same size.
+ * Which stripes share a row, decided by the screen and not by how many players there are.
+ *
+ * Portrait: every stripe gets its own row, so they stack, whatever the count.
+ * Landscape: two stripes per row, so three or four players make a 2x2 grid and the last cell is
+ * left empty to keep every stripe the same size.
  */
-internal fun gridRows(count: Int): List<List<Int>> = when {
+internal fun boardRows(count: Int, landscape: Boolean): List<List<Int>> = when {
+    count <= 0 -> emptyList()
+    !landscape -> (0 until count).map { listOf(it) }
     count <= 2 -> listOf((0 until count).toList())
     else -> listOf((0 until 2).toList(), (2 until count).toList())
 }

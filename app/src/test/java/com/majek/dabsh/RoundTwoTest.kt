@@ -1,7 +1,7 @@
 package com.majek.dabsh
 
 import androidx.lifecycle.SavedStateHandle
-import com.majek.dabsh.ui.gridRows
+import com.majek.dabsh.ui.boardRows
 import com.majek.dabsh.viewmodel.GamePhase
 import com.majek.dabsh.viewmodel.GameViewModel
 import org.junit.Assert.assertEquals
@@ -92,9 +92,16 @@ class RoundTwoTest {
     }
 
     @Test
-    fun theBoardSplitsIntoTwoRowsWhenThereIsNoHeightToStack() {
-        assertEquals(listOf(listOf(0, 1)), gridRows(2))
-        assertEquals(listOf(listOf(0, 1), listOf(2)), gridRows(3))
-        assertEquals(listOf(listOf(0, 1), listOf(2, 3)), gridRows(4))
+    fun portraitStacksEveryStripeWhateverThePlayerCount() {
+        assertEquals(listOf(listOf(0), listOf(1)), boardRows(2, landscape = false))
+        assertEquals(listOf(listOf(0), listOf(1), listOf(2)), boardRows(3, landscape = false))
+        assertEquals(listOf(listOf(0), listOf(1), listOf(2), listOf(3)), boardRows(4, landscape = false))
+    }
+
+    @Test
+    fun landscapePutsTwoStripesInEachRow() {
+        assertEquals(listOf(listOf(0, 1)), boardRows(2, landscape = true))
+        assertEquals(listOf(listOf(0, 1), listOf(2)), boardRows(3, landscape = true))
+        assertEquals(listOf(listOf(0, 1), listOf(2, 3)), boardRows(4, landscape = true))
     }
 }
