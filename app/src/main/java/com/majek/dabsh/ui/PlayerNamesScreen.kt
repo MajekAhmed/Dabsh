@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -92,6 +93,8 @@ fun PlayerNamesScreen(vm: GameViewModel, onNext: () -> Unit) {
                     textAlign = TextAlign.End,
                     fontFamily = Cairo,
                     fontSize = 12.sp,
+                    lineHeight = 20.sp,
+                    maxLines = 1,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(8.dp))
@@ -146,14 +149,16 @@ fun NameField(
     slot: PlayerSlot,
     label: String = "اللاعب"
 ) {
+    // The height is a minimum, not a fixed 64dp: with a large system font the label and the name
+    // together were taller than the box, and the bottom of the name was cut off by the border.
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(64.dp)
+            .heightIn(min = 64.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(MaterialTheme.colorScheme.surface)
             .border(1.dp, Grey, RoundedCornerShape(14.dp))
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(
@@ -164,6 +169,10 @@ fun NameField(
                 text = label,
                 fontFamily = Cairo,
                 fontSize = 10.sp,
+                // An explicit line height keeps the box taller than Cairo's Arabic glyphs; without
+                // it the descenders were drawn outside the label and the card below painted over them.
+                lineHeight = 16.sp,
+                maxLines = 1,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             BasicTextField(
@@ -174,6 +183,7 @@ fun NameField(
                     fontFamily = Cairo,
                     fontWeight = FontWeight.Bold,
                     fontSize = 20.sp,
+                    lineHeight = 30.sp,
                     color = MaterialTheme.colorScheme.onBackground,
                     textAlign = TextAlign.End
                 ),
@@ -189,6 +199,7 @@ fun NameField(
                                 fontFamily = Cairo,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 20.sp,
+                                lineHeight = 30.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                             )
                         }

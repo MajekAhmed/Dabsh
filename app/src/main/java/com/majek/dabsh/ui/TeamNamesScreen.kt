@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -76,6 +77,8 @@ fun TeamNamesScreen(vm: GameViewModel, onNext: () -> Unit) {
                     textAlign = TextAlign.End,
                     fontFamily = Cairo,
                     fontSize = 12.sp,
+                    lineHeight = 20.sp,
+                    maxLines = 1,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(8.dp))
@@ -98,79 +101,89 @@ private fun TeamCard(
     slot: PlayerSlot,
     index: Int
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(104.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, Grey, RoundedCornerShape(14.dp))
-    ) {
-        Column(
+    // Minimum height, not fixed: at a large system font the team name was taller than the card
+    // and its bottom was cut off. The colour strip is drawn over the card's edge from a Box so it
+    // follows whatever height the card ends up with.
+    Box(Modifier.fillMaxWidth()) {
+        Row(
             modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            horizontalAlignment = Alignment.End
+                .fillMaxWidth()
+                .heightIn(min = 104.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(MaterialTheme.colorScheme.surface)
+                .border(1.dp, Grey, RoundedCornerShape(14.dp))
+                .padding(end = 6.dp)
         ) {
-            Text(
-                text = label,
-                fontFamily = Cairo,
-                fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                singleLine = true,
-                textStyle = TextStyle(
-                    fontFamily = Cairo,
-                    fontWeight = FontWeight.Black,
-                    fontSize = 24.sp,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    textAlign = TextAlign.End
-                ),
-                cursorBrush = SolidColor(Navy),
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("team-$index"),
-                decorationBox = { inner ->
-                    Box(contentAlignment = Alignment.CenterEnd) {
-                        if (value.isEmpty()) {
-                            Text(
-                                text = "اسم الفريق",
-                                fontFamily = Cairo,
-                                fontWeight = FontWeight.Black,
-                                fontSize = 24.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                            )
-                        }
-                        inner()
-                    }
-                }
-            )
-            Spacer(Modifier.weight(1f))
-            Box(
-                modifier = Modifier
-                    .width(96.dp)
-                    .height(22.dp)
-                    .clip(RoundedCornerShape(11.dp))
-                    .background(slot.surface),
-                contentAlignment = Alignment.Center
+                    .weight(1f)
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                horizontalAlignment = Alignment.End
             ) {
                 Text(
-                    text = colourName,
+                    text = label,
                     fontFamily = Cairo,
-                    fontWeight = FontWeight.Bold,
                     fontSize = 11.sp,
-                    color = slot.onSurface
+                    lineHeight = 17.sp,
+                    maxLines = 1,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                BasicTextField(
+                    value = value,
+                    onValueChange = onValueChange,
+                    singleLine = true,
+                    textStyle = TextStyle(
+                        fontFamily = Cairo,
+                        fontWeight = FontWeight.Black,
+                        fontSize = 24.sp,
+                        lineHeight = 34.sp,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        textAlign = TextAlign.End
+                    ),
+                    cursorBrush = SolidColor(Navy),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("team-$index"),
+                    decorationBox = { inner ->
+                        Box(contentAlignment = Alignment.CenterEnd) {
+                            if (value.isEmpty()) {
+                                Text(
+                                    text = "اسم الفريق",
+                                    fontFamily = Cairo,
+                                    fontWeight = FontWeight.Black,
+                                    fontSize = 24.sp,
+                                    lineHeight = 34.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                                )
+                            }
+                            inner()
+                        }
+                    }
+                )
+                Spacer(Modifier.height(10.dp))
+                Box(
+                    modifier = Modifier
+                        .width(96.dp)
+                        .height(22.dp)
+                        .clip(RoundedCornerShape(11.dp))
+                        .background(slot.surface),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = colourName,
+                        fontFamily = Cairo,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 11.sp,
+                        color = slot.onSurface
+                    )
+                }
             }
         }
         // The team's own colour runs down the edge of the card, so the name is already tied to
         // the stripe it will get on the board.
         Box(
             modifier = Modifier
+                .align(Alignment.CenterEnd)
                 .width(6.dp)
                 .fillMaxHeight()
                 .background(slot.surface)
