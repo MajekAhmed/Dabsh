@@ -6,6 +6,8 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Rule
@@ -84,7 +86,11 @@ class NavigationInsetsTest {
             rule.onAllNodesWithTag("privacy-screen").fetchSemanticsNodes().isNotEmpty()
         }
         shot("privacy-top")
-        rule.onNodeWithTag("privacy-screen").performScrollTo()
+        // The tagged node IS the scroll container, so it has no scrollable parent: swipe on it.
+        repeat(4) {
+            rule.onNodeWithTag("privacy-screen").performTouchInput { swipeUp() }
+            rule.waitForIdle()
+        }
         shot("privacy-bottom")
     }
 

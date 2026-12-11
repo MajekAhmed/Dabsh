@@ -105,6 +105,9 @@ dependencies {
 
     // DataStore
     implementation(libs.androidx.datastore.preferences)
+
+    // Ads: banners only, and only in the slot at the bottom of home and result.
+    implementation(libs.play.services.ads)
     implementation(libs.androidx.foundation)
 
     // Testing

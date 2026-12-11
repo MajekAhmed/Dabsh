@@ -21,6 +21,7 @@ import com.majek.dabsh.ui.PrivacyPolicyScreen
 import com.majek.dabsh.ui.ResultScreen
 import com.majek.dabsh.ui.theme.DabshTheme
 import com.majek.dabsh.viewmodel.GameViewModel
+import com.google.android.gms.ads.MobileAds
 
 class MainActivity : ComponentActivity() {
 
@@ -34,6 +35,9 @@ class MainActivity : ComponentActivity() {
         // takes the inset itself: safeDrawingPadding keeps the status and navigation bars
         // clear on every screen, and imePadding keeps the keyboard off the fields.
         enableEdgeToEdge()
+
+        // One initialisation for the whole process; the SDK does nothing until a banner asks.
+        MobileAds.initialize(this) {}
 
         setContent {
             DabshTheme(dark = isSystemInDarkTheme()) {

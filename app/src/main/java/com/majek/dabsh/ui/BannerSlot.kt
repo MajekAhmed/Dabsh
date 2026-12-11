@@ -1,62 +1,80 @@
 package com.majek.dabsh.ui
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.unit.dp
+import com.google.android.gms.ads.AdListener
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.LoadAdError
 
 /**
- * The place a banner will live, reserved now and empty until the ads arrive.
+ * The one place an ad is allowed to appear: the bottom of the home and result screens.
  *
- * The owner's rules for the ads: never in the way, no video, nothing that interrupts a game.
- * So the slot only exists at the bottom of the home and result screens, it is never drawn over
- * content, and it grows and shrinks with an animation so the screen never jumps when a banner
- * fills or fails to load.
+ * The owner's rules: never in the way, no video, nothing that interrupts a game. So this slot
+ * never sits over content, never appears on the game screen, and it is an anchored adaptive
+ * banner at the screen width, not a fixed-size rectangle.
  *
- * No ads SDK is wired yet: the App ID and the unit IDs have to come from the owner first, and
- * a half-wired SDK is worse than none. When they arrive, the box below holds the banner view.
+ * The height is held while the banner loads, so the screen does not jump when it arrives, and
+ * the slot shrinks away with an animation when the load fails instead of leaving a hole.
  */
-const val BANNER_SLOT_HEIGHT_DP = 56
+const val BANNERS_ENABLED = true
 
-/** Off until the real unit IDs arrive. Nothing renders while it is false. */
-const val BANNERS_ENABLED = false
+private enum class BannerState { Loading, Loaded, Failed }
 
 @Composable
-fun BannerSlot(
-    modifier: Modifier = Modifier,
-    visible: Boolean = BANNERS_ENABLED
-) {
+fun BannerSlot(modifier: Modifier = Modifier) {
+    if (!BANNERS_ENABLED) return
+
+    var state by remember { mutableStateOf(BannerState.Loading) }
+    val widthDp = LocalConfiguration.current.screenWidthDp
+
     AnimatedVisibility(
-        visible = visible,
+        visible = state != BannerState.Failed,
         enter = expandVertically(),
         exit = shrinkVertically()
     ) {
         Box(
             modifier = modifier
                 .fillMaxWidth()
-                .height(BANNER_SLOT_HEIGHT_DP.dp)
-                .padding(vertical = 8.dp)
-                .animateContentSize()
-                .testTag("banner-slot"),
-            contentAlignment = Alignment.Center
+                .height(56.dp)
+                .testTag("banner-slot")
         ) {
-            // The banner view goes here. Until then the space is kept, not used.
-            Text(
-                text = "",
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center
+            AndroidView(
+                modifier = Modifier.fillMaxWidth(),
+                factory = { context ->
+                    AdView(context).apply {
+                        adUnitId = AdsConfig.bannerUnitId
+                        setAdSize(
+                            AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, widthDp)
+                        )
+                        adListener = object : AdListener() {
+                            override fun onAdLoaded() {
+                                state = BannerState.Loaded
+                            }
+
+                            override fun onAdFailedToLoad(error: LoadAdError) {
+                                // No banner, no space: the slot collapses and the screen closes up.
+                                state = BannerState.Failed
+                            }
+                        }
+                        loadAd(AdRequest.Builder().build())
+                    }
+                }
             )
         }
     }
