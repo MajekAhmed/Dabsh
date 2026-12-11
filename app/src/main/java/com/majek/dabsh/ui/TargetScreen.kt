@@ -91,7 +91,8 @@ fun TargetScreen(vm: GameViewModel, onStart: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                steps.forEach { value ->
+                // 50 on the left through 200 on the right, as the design draws the ladder.
+                steps.reversed().forEach { value ->
                     val active = vm.draftTarget == value
                     Box(
                         modifier = Modifier

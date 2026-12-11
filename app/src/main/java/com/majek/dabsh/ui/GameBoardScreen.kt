@@ -13,7 +13,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,7 +38,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -188,40 +187,44 @@ private fun Stripe(
                 .testTag("player-$index"),
             contentAlignment = Alignment.Center
         ) {
-            BoxWithConstraints(Modifier.fillMaxSize()) {
-                val density = LocalDensity.current
-                val maxTextWidth = with(density) { (maxWidth - 60.dp).toPx() }.toInt()
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (isTurn) {
-                        Box(
-                            modifier = Modifier
-                                .padding(bottom = 6.dp)
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(slot.onSurface.copy(alpha = 0.35f + 0.65f * glow))
-                                .testTag("turn-dot-$index")
-                        )
-                    }
-                    AutoSizeText(
-                        text = side.name.ifBlank { "لاعب ${index + 1}" },
-                        style = TextStyle(
-                            fontFamily = Cairo,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = nameSize.sp,
-                            color = slot.onSurface
-                        ),
-                        maxWidthPx = maxTextWidth
-                    )
-                    Spacer(Modifier.height(if (teams) 8.dp else 2.dp))
-                    Text(
-                        text = "${side.score}",
-                        fontFamily = Cairo,
-                        fontWeight = FontWeight.Black,
-                        fontSize = scoreSize.sp,
-                        style = TextStyle(fontFeatureSettings = "tnum"),
-                        color = slot.onSurface
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                if (isTurn) {
+                    Box(
+                        modifier = Modifier
+                            .padding(bottom = 6.dp)
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(slot.onSurface.copy(alpha = 0.35f + 0.65f * glow))
+                            .testTag("turn-dot-$index")
                     )
                 }
+                AutoSizeText(
+                    text = side.name.ifBlank { "لاعب ${index + 1}" },
+                    style = TextStyle(
+                        fontFamily = Cairo,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = nameSize.sp,
+                        color = slot.onSurface
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(Modifier.height(if (teams) 8.dp else 2.dp))
+                Text(
+                    text = "${side.score}",
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    fontFamily = Cairo,
+                    fontWeight = FontWeight.Black,
+                    fontSize = scoreSize.sp,
+                    style = TextStyle(fontFeatureSettings = "tnum"),
+                    color = slot.onSurface
+                )
             }
         }
     }

@@ -113,7 +113,8 @@ private fun CountSegment(selected: Int, onSelect: (Int) -> Unit) {
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(4.dp)
     ) {
-        listOf(2, 3, 4).forEach { value ->
+        // The design reads 2, 3, 4 from left to right, so the row is fed in reverse under RTL.
+        listOf(4, 3, 2).forEach { value ->
             val active = value == selected
             Box(
                 modifier = Modifier

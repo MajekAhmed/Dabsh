@@ -145,6 +145,28 @@ private fun PointsPopup(side: Side, index: Int, vm: GameViewModel) {
                 .testTag("points-popup")
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(horizontalAlignment = Alignment.Start) {
+                    Text(
+                        text = if (editing != null) "تعديل الجولة ${editing + 1}" else "الجولة ${side.rounds.size + 1}",
+                        fontFamily = Cairo,
+                        fontSize = 11.sp,
+                        color = slot.onSurface.copy(alpha = 0.7f)
+                    )
+                    Text(
+                        text = side.name,
+                        fontFamily = Cairo,
+                        fontWeight = FontWeight.Black,
+                        fontSize = 26.sp,
+                        color = slot.onSurface
+                    )
+                    Text(
+                        text = "النتيجة الحالية ${side.score}",
+                        fontFamily = Cairo,
+                        fontSize = 12.sp,
+                        color = slot.onSurface.copy(alpha = 0.75f)
+                    )
+                }
+                Spacer(Modifier.weight(1f))
                 // The rounds already played, one tap away, so a wrong number can be fixed
                 // without hunting through the board.
                 Box(
@@ -164,28 +186,6 @@ private fun PointsPopup(side: Side, index: Int, vm: GameViewModel) {
                         fontWeight = FontWeight.Bold,
                         fontSize = 11.sp,
                         color = slot.onSurface
-                    )
-                }
-                Spacer(Modifier.weight(1f))
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = if (editing != null) "تعديل الجولة ${editing + 1}" else "الجولة ${side.rounds.size + 1}",
-                        fontFamily = Cairo,
-                        fontSize = 11.sp,
-                        color = slot.onSurface.copy(alpha = 0.7f)
-                    )
-                    Text(
-                        text = side.name,
-                        fontFamily = Cairo,
-                        fontWeight = FontWeight.Black,
-                        fontSize = 26.sp,
-                        color = slot.onSurface
-                    )
-                    Text(
-                        text = "النتيجة الحالية ${side.score}",
-                        fontFamily = Cairo,
-                        fontSize = 12.sp,
-                        color = slot.onSurface.copy(alpha = 0.75f)
                     )
                 }
             }
