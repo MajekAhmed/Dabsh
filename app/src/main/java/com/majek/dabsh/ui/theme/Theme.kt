@@ -5,6 +5,7 @@ package com.majek.dabsh.ui.theme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -27,6 +28,9 @@ val AmberPressed = Color(0xFFE08E00)
 val AmberSoft = Color(0xFFFFF1D6)
 val NavySurfaceAlt = Color(0xFF1B2C4E)
 val TextSecondaryLight = Color(0xFF5B6273)
+// Approved 2026-12-11: body text is navy, black is only for headings and the big numbers.
+val HeadingLight = Black
+val HeadingDark = White
 val SuccessLight = Color(0xFF0B7A3E)
 val ErrorLight = Color(0xFFB42318)
 val TextMutedLight = Color(0xFF8A8F99)
@@ -37,8 +41,8 @@ val ErrorDark = Color(0xFFF87171)
 private val LightColors = lightColorScheme(
     primary = Navy, onPrimary = White,
     secondary = Amber, onSecondary = Navy,
-    background = White, onBackground = Black,
-    surface = White, onSurface = Black,
+    background = White, onBackground = Navy,
+    surface = White, onSurface = Navy,
     surfaceVariant = Grey, onSurfaceVariant = TextSecondaryLight,
     outline = Grey, error = ErrorLight, onError = White
 )
@@ -81,12 +85,19 @@ data class Spacing(val xs: Int = 4, val sm: Int = 8, val md: Int = 12, val lg: I
                    val xl: Int = 24, val xxl: Int = 32, val xxxl: Int = 48)
 val LocalSpacing = staticCompositionLocalOf { Spacing() }
 
+/** Headings and the big score use this; body text uses onSurface. */
+val LocalHeadingColor = staticCompositionLocalOf { HeadingLight }
+
 @Composable
 fun DabshTheme(dark: Boolean = false, content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = if (dark) DarkColors else LightColors,
-        typography = DabshType,
-        shapes = DabshShapes,
-        content = content
-    )
+    CompositionLocalProvider(
+        LocalHeadingColor provides if (dark) HeadingDark else HeadingLight
+    ) {
+        MaterialTheme(
+            colorScheme = if (dark) DarkColors else LightColors,
+            typography = DabshType,
+            shapes = DabshShapes,
+            content = content
+        )
+    }
 }

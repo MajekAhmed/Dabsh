@@ -1,0 +1,175 @@
+{
+  "meta": {
+    "name": "Dabsh Design System",
+    "version": "1.1",
+    "font": "Cairo",
+    "unit": "px",
+    "note": "Approved change: primary text is navy #13213C; black is reserved for headings and very large numbers."
+  },
+  "core": {
+    "white": "#FFFFFF",
+    "grey": "#E5E5E5",
+    "amber": "#FCA311",
+    "navy": "#13213C",
+    "black": "#000000"
+  },
+  "color": {
+    "light": {
+      "bg": "#FFFFFF",
+      "bgAlt": "#E5E5E5",
+      "surface": "#FFFFFF",
+      "surfaceAlt": "#E5E5E5",
+      "border": "#E5E5E5",
+      "borderStrong": "#C9C9C9",
+      "textPrimary": "#13213C",
+      "textSecondary": "#5B6273",
+      "textMuted": "#8A8F99",
+      "textOnAccent": "#13213C",
+      "brand": "#13213C",
+      "accent": "#FCA311",
+      "accentPressed": "#E08E00",
+      "accentSoft": "#FFF1D6",
+      "accentRing": "#47FCA311",
+      "success": "#16A34A",
+      "successText": "#0B7A3E",
+      "successSoft": "#E6F6EC",
+      "error": "#D92D20",
+      "errorText": "#B42318",
+      "errorSoft": "#FDECEA",
+      "warning": "#FCA311",
+      "warningText": "#8A5A00",
+      "info": "#13213C",
+      "infoSoft": "#E8ECF3",
+      "overlay": "#73000000",
+      "skeleton": "#EFEFEF",
+      "heading": "#000000"
+    },
+    "dark": {
+      "bg": "#000000",
+      "bgAlt": "#0A0F19",
+      "surface": "#13213C",
+      "surfaceAlt": "#1B2C4E",
+      "border": "#2A3A55",
+      "borderStrong": "#42557A",
+      "textPrimary": "#FFFFFF",
+      "textSecondary": "#B3BCCC",
+      "textMuted": "#7C8798",
+      "textOnAccent": "#13213C",
+      "brand": "#13213C",
+      "accent": "#FCA311",
+      "accentPressed": "#FFB733",
+      "accentSoft": "#3A2E14",
+      "accentRing": "#5CFCA311",
+      "success": "#34D399",
+      "successText": "#34D399",
+      "successSoft": "#12301F",
+      "error": "#F87171",
+      "errorText": "#F87171",
+      "errorSoft": "#34181A",
+      "warning": "#FCA311",
+      "warningText": "#FCA311",
+      "info": "#9DB2D8",
+      "infoSoft": "#1B2C4E",
+      "overlay": "#A6000000",
+      "skeleton": "#13213C",
+      "heading": "#FFFFFF"
+    }
+  },
+  "type": {
+    "display": {
+      "size": 40,
+      "lineHeight": 44,
+      "weight": 900,
+      "tracking": 0,
+      "usage": "رقم النقاط الكبير"
+    },
+    "h1": {
+      "size": 32,
+      "lineHeight": 40,
+      "weight": 900,
+      "tracking": 0,
+      "usage": "عنوان الشاشة"
+    },
+    "h2": {
+      "size": 24,
+      "lineHeight": 32,
+      "weight": 700,
+      "tracking": 0,
+      "usage": "عنوان قسم"
+    },
+    "h3": {
+      "size": 20,
+      "lineHeight": 28,
+      "weight": 700,
+      "tracking": 0,
+      "usage": "عنوان كارت"
+    },
+    "body": {
+      "size": 16,
+      "lineHeight": 26,
+      "weight": 400,
+      "tracking": 0,
+      "usage": "نص عادي"
+    },
+    "bodyStrong": {
+      "size": 16,
+      "lineHeight": 26,
+      "weight": 700,
+      "tracking": 0,
+      "usage": "نص مهم"
+    },
+    "button": {
+      "size": 16,
+      "lineHeight": 20,
+      "weight": 700,
+      "tracking": 0.2,
+      "usage": "أزرار"
+    },
+    "caption": {
+      "size": 13,
+      "lineHeight": 18,
+      "weight": 400,
+      "tracking": 0,
+      "usage": "شرح صغير"
+    },
+    "overline": {
+      "size": 11,
+      "lineHeight": 16,
+      "weight": 700,
+      "tracking": 1.2,
+      "usage": "تسمية فوق العنوان"
+    }
+  },
+  "space": [
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    32,
+    40,
+    48,
+    64
+  ],
+  "radius": {
+    "xs": 6,
+    "sm": 10,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "pill": 999
+  },
+  "shadow": {
+    "sm": "0 1px 2px rgba(19,33,60,0.08)",
+    "md": "0 4px 12px rgba(19,33,60,0.10)",
+    "lg": "0 12px 32px rgba(19,33,60,0.16)",
+    "xl": "0 24px 48px rgba(19,33,60,0.22)"
+  },
+  "motion": {
+    "fast": "120ms",
+    "base": "180ms",
+    "slow": "260ms",
+    "easing": "cubic-bezier(0.2,0,0,1)"
+  }
+}

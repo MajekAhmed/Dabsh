@@ -38,6 +38,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.majek.dabsh.ui.theme.LocalHeadingColor
 import com.majek.dabsh.viewmodel.GameViewModel
 
 private const val MIN_TARGET = 1
@@ -67,7 +68,7 @@ fun HomeScreen(navController: NavController, viewModel: GameViewModel) {
         Text(
             text = "دبش",
             style = MaterialTheme.typography.headlineLarge,
-            color = colors.primary,
+            color = LocalHeadingColor.current,
             modifier = Modifier.testTag("title")
         )
         Text(

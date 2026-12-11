@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.majek.dabsh.utils.shareScore
+import com.majek.dabsh.ui.theme.LocalHeadingColor
 import com.majek.dabsh.viewmodel.GameViewModel
 import kotlinx.coroutines.delay
 
@@ -65,6 +66,7 @@ fun ResultScreen(navController: NavController, viewModel: GameViewModel) {
         Text(
             text = "نتيجة اللعبة",
             style = MaterialTheme.typography.headlineMedium,
+            color = LocalHeadingColor.current,
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.Start
         )
@@ -161,7 +163,8 @@ fun ResultScreen(navController: NavController, viewModel: GameViewModel) {
                     )
                     Text(
                         text = "${player.score}",
-                        style = MaterialTheme.typography.titleLarge
+                        style = MaterialTheme.typography.titleLarge,
+                        color = LocalHeadingColor.current
                     )
                 }
             }

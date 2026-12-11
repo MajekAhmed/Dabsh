@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.majek.dabsh.utils.shareScore
+import com.majek.dabsh.ui.theme.LocalHeadingColor
 import com.majek.dabsh.viewmodel.GameViewModel
 
 private const val MIN_ROUND = -9999
@@ -87,7 +88,11 @@ fun GameScreen(navController: NavController, viewModel: GameViewModel) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = "النقاط", style = MaterialTheme.typography.headlineMedium)
+            Text(
+                text = "النقاط",
+                style = MaterialTheme.typography.headlineMedium,
+                color = LocalHeadingColor.current
+            )
             Text(
                 text = "الهدف $target",
                 style = MaterialTheme.typography.bodyMedium,
@@ -139,7 +144,8 @@ fun GameScreen(navController: NavController, viewModel: GameViewModel) {
                         Text(
                             text = "${player.score}",
                             style = MaterialTheme.typography.displayLarge,
-                            fontWeight = FontWeight.Black
+                            fontWeight = FontWeight.Black,
+                            color = LocalHeadingColor.current
                         )
                     }
                     Spacer(modifier = Modifier.height(12.dp))
