@@ -55,7 +55,7 @@
 <p>The one exception is the ad banner described in section 6: Google's ads SDK, not our code, may collect your device's advertising ID, device identifiers and information about how the ad was shown. Dabsh does not collect your name, email address, phone number, contacts, location, crash reports, or any file on your device.</p>
 
 <h2>3. Permissions</h2>
-<p>Dabsh asks for one permission: <code>INTERNET</code>, which the ads SDK needs to fetch the banner. It does not ask for location, camera, microphone, contacts, photos or files, SMS, or call logs. The score counter works with no connection; only the banner needs one.</p>
+<p>The app asks for <code>INTERNET</code>, which the ads SDK needs to fetch the banner, plus the permissions the Google Mobile Ads SDK declares for itself: network state, and reading the advertising ID. It does not ask for location, camera, microphone, contacts, photos or files, SMS, or call logs. The score counter works with no connection; only the banner needs one.</p>
 
 <h2>4. Data stored on your device</h2>
 <p>Dabsh stores nothing. The player names, round scores, and target score you enter exist only in the app's memory while you are using it. Closing the app, or Android closing it, clears them. There is no database, no preferences file, and no backup.</p>
@@ -106,7 +106,7 @@
 <p>الاستثناء الوحيد هو البانر الإعلاني اللي في القسم ٦: مكتبة إعلانات جوجل، مش كودنا، ممكن تجمع معرّف الإعلان بتاع جهازك ومعرّفات الجهاز ومعلومات عن طريقة عرض الإعلان. دبش مش بيجمع اسمك ولا بريدك ولا رقمك ولا جهات اتصالك ولا موقعك ولا إحصاءات أعطال ولا أي ملف على جهازك.</p>
 
 <h2>٣. الأذونات</h2>
-<p>دبش بيطلب إذن واحد: <code>INTERNET</code>، اللي مكتبة الإعلانات محتاجاه عشان تجيب البانر. مش بيطلب موقع ولا كاميرا ولا ميكروفون ولا جهات اتصال ولا صور أو ملفات ولا رسائل ولا سجل مكالمات. عدّاد النقاط شغال من غير إنترنت؛ البانر بس هو اللي محتاج.</p>
+<p>التطبيق بيطلب <code>INTERNET</code> عشان مكتبة الإعلانات تجيب البانر، وكمان الأذونات اللي مكتبة Google Mobile Ads بتعلنها لنفسها: حالة الشبكة، وقراءة معرّف الإعلان. مش بيطلب موقع ولا كاميرا ولا ميكروفون ولا جهات اتصال ولا صور أو ملفات ولا رسائل ولا سجل مكالمات. عدّاد النقاط شغال من غير إنترنت؛ البانر بس هو اللي محتاج.</p>
 
 <h2>٤. البيانات المحفوظة على جهازك</h2>
 <p>لا يحفظ دبش أي شيء. أسماء اللاعبين ونقاط الجولات وهدف الفوز التي تدخلها تبقى في ذاكرة التطبيق أثناء استخدامه فقط، وتُفقد عند إغلاق التطبيق. لا توجد قاعدة بيانات ولا ملف إعدادات ولا نسخة احتياطية.</p>
