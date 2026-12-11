@@ -99,6 +99,12 @@ class NavigationInsetsTest {
         rule.onNodeWithTag("names-next").performClick()
         awaitTag("target-field")
         rule.onNodeWithTag("target-field").performTextReplacement("100")
+        runCatching {
+            androidx.test.uiautomator.UiDevice
+                .getInstance(InstrumentationRegistry.getInstrumentation())
+                .pressBack()
+        }
+        Thread.sleep(500)
         rule.onNodeWithTag("start").performClick()
         awaitTag("player-2")
     }

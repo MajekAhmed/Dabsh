@@ -50,6 +50,12 @@ class SmallScreenShotsTest {
         }
     }
 
+    /** The keyboard covers half of a 640dp screen; every shot is taken without it. */
+    private fun closeKeyboard() {
+        runCatching { device.pressBack() }
+        settle(700)
+    }
+
     private fun publish(name: String, bytes: ByteArray) {
         runCatching {
             val ctx = InstrumentationRegistry.getInstrumentation().targetContext
@@ -92,7 +98,7 @@ class SmallScreenShotsTest {
         listOf("أحمد عبد الرحمن", "محمود", "سامح", "مصطفى").forEachIndexed { i, name ->
             rule.onNodeWithTag("name-$i").performTextInput(name)
         }
-        settle()
+        closeKeyboard()
         shot("names-four-players")
 
         rule.onNodeWithTag("names-next").performClick()
@@ -101,7 +107,8 @@ class SmallScreenShotsTest {
         shot("target-empty-ladder-gone")
 
         rule.onNodeWithTag("target-field").performTextReplacement("102")
-        settle(400)
+        settle(600)
+        closeKeyboard()
         shot("target-102-typed")
 
         rule.onNodeWithTag("start").performClick()
@@ -126,13 +133,14 @@ class SmallScreenShotsTest {
         awaitTag("team-0")
         rule.onNodeWithTag("team-0").performTextInput("الفهود السريعة")
         rule.onNodeWithTag("team-1").performTextInput("النسور")
-        settle()
+        closeKeyboard()
         shot("teams-names-small")
 
         rule.onNodeWithTag("teams-next").performClick()
         awaitTag("target-field")
         rule.onNodeWithTag("target-field").performTextReplacement("205")
-        settle(400)
+        settle(600)
+        closeKeyboard()
         shot("target-205-typed")
 
         rule.onNodeWithTag("start").performClick()

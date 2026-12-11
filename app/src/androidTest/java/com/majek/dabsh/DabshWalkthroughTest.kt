@@ -149,7 +149,14 @@ class DabshWalkthroughTest {
     private fun typeTarget(target: Int) {
         awaitTag("target-field")
         rule.onNodeWithTag("target-field").performTextReplacement(target.toString())
-        settle(200)
+        settle(400)
+        // The keyboard sits over the start button on a short screen.
+        runCatching {
+            androidx.test.uiautomator.UiDevice
+                .getInstance(InstrumentationRegistry.getInstrumentation())
+                .pressBack()
+        }
+        settle(500)
     }
 
     /** Opens the points popup for a side and types a number on its keypad. */

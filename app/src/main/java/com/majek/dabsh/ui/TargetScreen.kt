@@ -22,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,6 +31,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -58,14 +60,22 @@ import com.majek.dabsh.viewmodel.GameViewModel
 @Composable
 fun TargetScreen(vm: GameViewModel, onStart: () -> Unit) {
     val focus = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
+    val scroll = rememberScrollState()
     val valid = vm.draftTargetIsValid
     val text = vm.draftTargetText
+
+    // The keyboard covers the start button on a short screen. As soon as the number is one the
+    // game can start with, the screen scrolls to the button so it is reachable without guessing.
+    LaunchedEffect(valid) {
+        if (valid) runCatching { scroll.animateScrollTo(scroll.maxValue) }
+    }
 
     AppFrame {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .padding(horizontal = 24.dp)
         ) {
             Spacer(Modifier.height(12.dp))
@@ -104,7 +114,8 @@ fun TargetScreen(vm: GameViewModel, onStart: () -> Unit) {
                     TargetNumberField(
                         value = text,
                         onValueChange = { vm.typeTarget(it) },
-                        focus = focus
+                        focus = focus,
+                        onDone = { focusManager.clearFocus() }
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
@@ -154,7 +165,8 @@ fun TargetScreen(vm: GameViewModel, onStart: () -> Unit) {
 private fun TargetNumberField(
     value: String,
     onValueChange: (String) -> Unit,
-    focus: FocusRequester
+    focus: FocusRequester,
+    onDone: () -> Unit
 ) {
     val style = TextStyle(
         fontFamily = Cairo,
@@ -175,7 +187,7 @@ private fun TargetNumberField(
             textStyle = style.copy(fontSize = size, lineHeight = size * 1.2f),
             cursorBrush = SolidColor(if (MaterialTheme.colorScheme.background.luminanceIsLight()) Navy else Amber),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { }),
+            keyboardActions = KeyboardActions(onDone = { onDone() }),
             modifier = Modifier
                 .fillMaxWidth()
                 .focusRequester(focus)
