@@ -62,10 +62,14 @@ jobs:
           profile: pixel_5
           disable-animations: false
           emulator-boot-timeout: 1200
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 4096 -cores 4 -camera-back none -camera-front none
           script: |
             set -euo pipefail
             adb shell settings put system accelerometer_rotation 0 || true
+            # The Pixel Launcher throws an ANR dialog on a slow software-rendered emulator,
+            # and it landed on top of every screenshot. This hides system error dialogs so
+            # the pictures show the app and not the emulator.
+            adb shell settings put global hide_error_dialogs 1 || true
             ./gradlew connectedDebugAndroidTest --no-daemon || true
             mkdir -p shots
             adb pull /sdcard/Download/dabsh-shots shots/ || true
