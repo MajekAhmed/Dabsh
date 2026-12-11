@@ -718,7 +718,9 @@ private fun VictoryPopup(vm: GameViewModel, winner: Side, winnerIndex: Int, onNe
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = "$label  ·  $size",
+                                // Isolated so the two numbers keep their order in a right-to-left
+                                // line: without it "1080×1350" comes out as "1350×1080".
+                                text = "\u2066$label\u2069  ·  \u2066$size\u2069",
                                 fontFamily = Cairo,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 16.sp,
