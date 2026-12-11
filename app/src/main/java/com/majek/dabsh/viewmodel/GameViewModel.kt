@@ -24,44 +24,87 @@ class GameViewModel(private val state: SavedStateHandle) : ViewModel() {
     var targetScore by mutableStateOf(101)
         private set
 
+    /** What the last removal took, so it can be put back. */
+    var lastRemoval: Removal? = null
+        private set
+
+    data class Removal(val playerIndex: Int, val roundIndex: Int, val points: Int)
+
     init {
         restore()
     }
 
     fun startGame(names: List<String>, target: Int) {
         players.clear()
-        names.forEach { name ->
-            players.add(Player(name = name.trim().ifBlank { "لاعب" }))
+        names.forEachIndexed { index, name ->
+            // A blank name used to become "لاعب" for everyone, so four players were all "لاعب".
+            val cleaned = name.trim()
+            players.add(Player(name = cleaned.ifBlank { "لاعب ${index + 1}" }))
         }
-        targetScore = target
+        targetScore = target.coerceIn(MIN_TARGET, MAX_TARGET)
+        lastRemoval = null
         persist()
     }
 
     fun setTarget(target: Int) {
-        targetScore = target
+        targetScore = target.coerceIn(MIN_TARGET, MAX_TARGET)
         persist()
     }
 
-    /** A round can be zero (nobody scored) or negative (a correction), so only the range is checked. */
-    fun addRound(index: Int, points: Int) {
-        if (index in players.indices) {
-            players[index].rounds.add(points)
-            persist()
-        }
+    /**
+     * A round can be zero (nobody scored) or negative (a correction), so only the range is
+     * checked here as well as in the dialog: the view model is the last place that can refuse
+     * a value that would corrupt a score.
+     */
+    fun addRound(index: Int, points: Int): Boolean {
+        if (index !in players.indices || points !in MIN_ROUND..MAX_ROUND) return false
+        players[index].rounds.add(points)
+        lastRemoval = null
+        persist()
+        return true
     }
 
-    fun removeRound(playerIndex: Int, roundIndex: Int) {
-        if (playerIndex in players.indices) {
-            val rounds = players[playerIndex].rounds
-            if (roundIndex in rounds.indices) {
-                rounds.removeAt(roundIndex)
-                persist()
-            }
-        }
+    /** Corrects a round that was typed wrong, instead of adding a compensating round. */
+    fun updateRound(playerIndex: Int, roundIndex: Int, points: Int): Boolean {
+        if (playerIndex !in players.indices || points !in MIN_ROUND..MAX_ROUND) return false
+        val rounds = players[playerIndex].rounds
+        if (roundIndex !in rounds.indices) return false
+        rounds[roundIndex] = points
+        persist()
+        return true
+    }
+
+    fun removeRound(playerIndex: Int, roundIndex: Int): Boolean {
+        if (playerIndex !in players.indices) return false
+        val rounds = players[playerIndex].rounds
+        if (roundIndex !in rounds.indices) return false
+        // Kept so a removal can be undone: the screen can offer "تراجع" without a second copy
+        // of the game state anywhere.
+        lastRemoval = Removal(playerIndex, roundIndex, rounds.removeAt(roundIndex))
+        persist()
+        return true
+    }
+
+    /** Puts the last removed round back where it was. Returns false when there is nothing to undo. */
+    fun undoLastRemoval(): Boolean {
+        val removal = lastRemoval ?: return false
+        if (removal.playerIndex !in players.indices) return false
+        val rounds = players[removal.playerIndex].rounds
+        val at = removal.roundIndex.coerceIn(0, rounds.size)
+        rounds.add(at, removal.points)
+        lastRemoval = null
+        persist()
+        return true
+    }
+
+    fun removeLastRound(playerIndex: Int): Boolean {
+        if (playerIndex !in players.indices) return false
+        return removeRound(playerIndex, players[playerIndex].rounds.lastIndex)
     }
 
     fun resetGame() {
         players.forEach { it.rounds.clear() }
+        lastRemoval = null
         persist()
     }
 
@@ -117,6 +160,10 @@ class GameViewModel(private val state: SavedStateHandle) : ViewModel() {
     }
 
     private companion object {
+        const val MIN_TARGET = 1
+        const val MAX_TARGET = 9999
+        const val MIN_ROUND = -9999
+        const val MAX_ROUND = 9999
         const val KEY_NAMES = "dabsh_names"
         const val KEY_ROUNDS = "dabsh_rounds"
         const val KEY_COUNTS = "dabsh_counts"
