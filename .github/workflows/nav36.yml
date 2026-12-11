@@ -9,6 +9,7 @@ on:
     branches: [main]
     paths:
       - 'app/src/**'
+      - 'scripts/**'
       - '.github/workflows/nav36.yml'
 
 jobs:
@@ -53,30 +54,7 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 1500
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 3072 -cores 2 -camera-back none -camera-front none
-          script: |
-            set -uo pipefail
-            adb shell settings put global hide_error_dialogs 1 || true
-            adb shell settings put system accelerometer_rotation 0 || true
-            echo "== أشرطة التنقل المتاحة"
-            adb shell cmd overlay list | grep -i navbar || true
-            for mode in gestural threebutton; do
-              echo "== الوضع: $mode"
-              adb shell cmd overlay enable --user 0 com.android.internal.systemui.navbar.$mode || true
-              adb shell cmd overlay list | grep -i navbar || true
-              sleep 5
-              set +e
-              ./gradlew connectedDebugAndroidTest --no-daemon \
-                -Pandroid.testInstrumentationRunnerArguments.class=com.majek.dabsh.NavigationInsetsTest
-              test_status=$?
-              set -e
-              mkdir -p "shots-$mode"
-              adb pull /sdcard/Download/dabsh-shots "shots-$mode/" || true
-              adb shell rm -rf /sdcard/Download/dabsh-shots || true
-              echo "نتيجة $mode: $test_status"
-              echo "$test_status" >> status.txt
-            done
-            grep -q '^0$' status.txt
-            ls -R shots-gestural shots-threebutton | head -60
+          script: bash scripts/ci/nav36.sh
 
       - name: رفع الصور
         uses: actions/upload-artifact@v4
