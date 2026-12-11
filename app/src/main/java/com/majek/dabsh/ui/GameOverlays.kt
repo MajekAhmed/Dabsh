@@ -9,6 +9,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -21,11 +23,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -62,19 +67,27 @@ import com.majek.dabsh.ui.theme.Grey
 import com.majek.dabsh.ui.theme.Navy
 import com.majek.dabsh.ui.theme.PlayerSlot
 import com.majek.dabsh.ui.theme.White
+import com.majek.dabsh.utils.ShareCard
 import com.majek.dabsh.utils.ShareCardData
 import com.majek.dabsh.utils.shareCard
 import com.majek.dabsh.viewmodel.GamePhase
 import com.majek.dabsh.viewmodel.GameViewModel
+import kotlinx.coroutines.delay
 import kotlin.random.Random
 
 /**
- * The two popups live above everything, including the ad strip, because the scrim is meant to
- * cover the whole screen. They are hosted here, at the root, so they can do that.
+ * The popups and bars that live above everything, including the ad strip, because their scrim
+ * is meant to cover the whole screen. They are hosted at the root so they can do that.
+ *
+ * Each one keeps its backdrop and its card as siblings: a clickable backdrop would otherwise
+ * merge every child into one accessibility node, and the buttons inside would stop existing as
+ * separate targets.
  */
 @Composable
 fun GameOverlays(vm: GameViewModel, onNewRound: () -> Unit) {
     PointsHost(vm)
+    HistoryHost(vm)
+    UndoHost(vm)
     VictoryHost(vm, onNewRound)
 }
 
@@ -107,48 +120,74 @@ private fun PointsHost(vm: GameViewModel) {
 private fun PointsPopup(side: Side, index: Int, vm: GameViewModel) {
     val slot = PlayerSlot.of(index)
     val haptics = LocalHapticFeedback.current
-    var input by remember(index) { mutableStateOf("") }
+    val editing = vm.editingRound
+    var input by remember(index, editing) {
+        mutableStateOf(editing?.let { side.rounds.getOrNull(it)?.toString() } ?: "")
+    }
     val tick = { haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.62f))
-            .clickable { vm.closeEditor() }
-            .testTag("points-popup"),
-        contentAlignment = Alignment.Center
-    ) {
+    Box(Modifier.fillMaxSize()) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.62f))
+                .clickable { vm.closeEditor() }
+        )
+
         Column(
             modifier = Modifier
+                .align(Alignment.Center)
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
                 .clip(RoundedCornerShape(24.dp))
                 .background(slot.surface)
                 .padding(20.dp)
+                .testTag("points-popup")
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.End
-            ) {
-                Text(
-                    text = "الجولة ${side.rounds.size + 1}",
-                    fontFamily = Cairo,
-                    fontSize = 11.sp,
-                    color = slot.onSurface.copy(alpha = 0.7f)
-                )
-                Text(
-                    text = side.name,
-                    fontFamily = Cairo,
-                    fontWeight = FontWeight.Black,
-                    fontSize = 26.sp,
-                    color = slot.onSurface
-                )
-                Text(
-                    text = "النتيجة الحالية ${side.score}",
-                    fontFamily = Cairo,
-                    fontSize = 12.sp,
-                    color = slot.onSurface.copy(alpha = 0.75f)
-                )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                // The rounds already played, one tap away, so a wrong number can be fixed
+                // without hunting through the board.
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .border(1.dp, slot.onSurface.copy(alpha = 0.45f), RoundedCornerShape(10.dp))
+                        .clickable {
+                            vm.closeEditor()
+                            vm.openHistory(index)
+                        }
+                        .testTag("open-history")
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                ) {
+                    Text(
+                        text = "الجولات · ${side.rounds.size}",
+                        fontFamily = Cairo,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 11.sp,
+                        color = slot.onSurface
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        text = if (editing != null) "تعديل الجولة ${editing + 1}" else "الجولة ${side.rounds.size + 1}",
+                        fontFamily = Cairo,
+                        fontSize = 11.sp,
+                        color = slot.onSurface.copy(alpha = 0.7f)
+                    )
+                    Text(
+                        text = side.name,
+                        fontFamily = Cairo,
+                        fontWeight = FontWeight.Black,
+                        fontSize = 26.sp,
+                        color = slot.onSurface
+                    )
+                    Text(
+                        text = "النتيجة الحالية ${side.score}",
+                        fontFamily = Cairo,
+                        fontSize = 12.sp,
+                        color = slot.onSurface.copy(alpha = 0.75f)
+                    )
+                }
             }
 
             Spacer(Modifier.height(10.dp))
@@ -166,7 +205,7 @@ private fun PointsPopup(side: Side, index: Int, vm: GameViewModel) {
                 color = slot.onSurface
             )
             Text(
-                text = "نقاط الجولة",
+                text = if (editing != null) "النقاط الجديدة" else "نقاط الجولة",
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center,
                 fontFamily = Cairo,
@@ -196,8 +235,13 @@ private fun PointsPopup(side: Side, index: Int, vm: GameViewModel) {
                                 when (key) {
                                     "clear" -> input = ""
                                     "ok" -> {
-                                        vm.addRound(index, input.toIntOrNull() ?: 0)
-                                        vm.nextTurn()
+                                        val value = input.toIntOrNull() ?: 0
+                                        if (editing != null) {
+                                            vm.updateRound(index, editing, value)
+                                        } else {
+                                            vm.addRound(index, value)
+                                            vm.nextTurn()
+                                        }
                                         vm.closeEditor()
                                     }
                                     else -> if (input.length < 4) input += key
@@ -259,6 +303,235 @@ private fun Key(key: String, slot: PlayerSlot, onPress: () -> Unit, modifier: Mo
     }
 }
 
+/** The rounds a side has played, newest first, each one editable or removable. */
+@Composable
+private fun HistoryHost(vm: GameViewModel) {
+    var visible by remember { mutableStateOf(false) }
+    var index by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(vm.historySide) {
+        val side = vm.historySide
+        if (side != null) {
+            index = side
+            visible = true
+        } else {
+            visible = false
+        }
+    }
+
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(180)) + slideInVertically(tween(220)) { it / 3 },
+        exit = fadeOut(tween(160)) + slideOutVertically(tween(180)) { it / 3 }
+    ) {
+        val side = vm.sides.getOrNull(index) ?: return@AnimatedVisibility
+        val slot = PlayerSlot.of(index)
+
+        Box(Modifier.fillMaxSize()) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.62f))
+                    .clickable { vm.closeHistory() }
+            )
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                    .background(MaterialTheme.colorScheme.surface)
+                    .padding(20.dp)
+                    .testTag("history-sheet")
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(28.dp)
+                            .clip(RoundedCornerShape(9.dp))
+                            .background(slot.surface)
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        text = "جولات ${side.name}",
+                        fontFamily = Cairo,
+                        fontWeight = FontWeight.Black,
+                        fontSize = 18.sp,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        text = "المجموع ${side.score}",
+                        fontFamily = Cairo,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                Spacer(Modifier.height(12.dp))
+
+                if (side.rounds.isEmpty()) {
+                    Text(
+                        text = "مفيش جولات لسه",
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp),
+                        textAlign = TextAlign.Center,
+                        fontFamily = Cairo,
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 320.dp)
+                            .verticalScroll(rememberScrollState())
+                    ) {
+                        side.rounds.indices.reversed().forEach { round ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(52.dp)
+                                    .testTag("history-round-$round"),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "جولة ${round + 1}",
+                                    fontFamily = Cairo,
+                                    fontSize = 13.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Spacer(Modifier.width(10.dp))
+                                Text(
+                                    text = "${side.rounds[round]}",
+                                    fontFamily = Cairo,
+                                    fontWeight = FontWeight.Black,
+                                    fontSize = 20.sp,
+                                    style = TextStyle(fontFeatureSettings = "tnum"),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Spacer(Modifier.weight(1f))
+                                Text(
+                                    text = "تعديل",
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .clickable {
+                                            vm.closeHistory()
+                                            vm.beginEditRound(index, round)
+                                        }
+                                        .testTag("edit-round-$round")
+                                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                                    fontFamily = Cairo,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 12.sp,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    text = "حذف",
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .clickable {
+                                            vm.removeRound(index, round)
+                                        }
+                                        .testTag("delete-round-$round")
+                                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                                    fontFamily = Cairo,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 12.sp,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(8.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp))
+                        .clickable { vm.closeHistory() }
+                        .testTag("history-close"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "تم",
+                        fontFamily = Cairo,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Two seconds to take back the last removal or correction. */
+@Composable
+private fun UndoHost(vm: GameViewModel) {
+    var visible by remember { mutableStateOf(false) }
+    var label by remember { mutableStateOf("") }
+
+    LaunchedEffect(vm.lastAction) {
+        val action = vm.lastAction
+        if (action == null) {
+            visible = false
+        } else {
+            label = when (action) {
+                is GameViewModel.UndoAction.Removed -> "اتحذفت جولة"
+                is GameViewModel.UndoAction.Edited -> "اتعدلت جولة"
+            }
+            visible = true
+            delay(2000)
+            visible = false
+        }
+    }
+
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(150)) + slideInVertically(tween(180)) { it / 2 },
+        exit = fadeOut(tween(150)) + slideOutVertically(tween(180)) { it / 2 }
+    ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+            Row(
+                modifier = Modifier
+                    .padding(bottom = 84.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Navy)
+                    .padding(horizontal = 16.dp, vertical = 10.dp)
+                    .testTag("undo-bar"),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = label,
+                    fontFamily = Cairo,
+                    fontSize = 13.sp,
+                    color = White
+                )
+                Spacer(Modifier.width(14.dp))
+                Text(
+                    text = "تراجع",
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable {
+                            vm.undoLastAction()
+                            visible = false
+                        }
+                        .testTag("undo-action")
+                        .padding(horizontal = 6.dp, vertical = 4.dp),
+                    fontFamily = Cairo,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp,
+                    color = Amber
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun VictoryHost(vm: GameViewModel, onNewRound: () -> Unit) {
     var visible by remember { mutableStateOf(false) }
@@ -288,6 +561,13 @@ private fun VictoryPopup(vm: GameViewModel, winner: Side, winnerIndex: Int, onNe
     val slot = PlayerSlot.of(winnerIndex)
     val context = LocalContext.current
     val runnerUp = vm.sides.filterIndexed { i, _ -> i != winnerIndex }.maxByOrNull { it.score }
+    var sheet by remember { mutableStateOf(false) }
+    val cardData = ShareCardData(
+        winnerName = winner.name,
+        winnerScore = winner.score,
+        opponentName = runnerUp?.name ?: "",
+        opponentScore = runnerUp?.score ?: 0
+    )
 
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.72f))) {
         Confetti(Modifier.fillMaxSize())
@@ -355,17 +635,7 @@ private fun VictoryPopup(vm: GameViewModel, winner: Side, winnerIndex: Int, onNe
                     .height(52.dp)
                     .clip(RoundedCornerShape(14.dp))
                     .background(slot.onSurface)
-                    .clickable {
-                        shareCard(
-                            context = context,
-                            data = ShareCardData(
-                                winnerName = winner.name,
-                                winnerScore = winner.score,
-                                opponentName = runnerUp?.name ?: "",
-                                opponentScore = runnerUp?.score ?: 0
-                            )
-                        )
-                    }
+                    .clickable { sheet = true }
                     .testTag("share-card"),
                 contentAlignment = Alignment.Center
             ) {
@@ -398,6 +668,80 @@ private fun VictoryPopup(vm: GameViewModel, winner: Side, winnerIndex: Int, onNe
                     fontSize = 16.sp,
                     color = slot.onSurface
                 )
+            }
+        }
+
+        // The design has both card sizes, so both are offered: 4:5 for Instagram and 1:1 for
+        // anywhere that crops to a square.
+        if (sheet) {
+            Box(Modifier.fillMaxSize()) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.55f))
+                        .clickable { sheet = false }
+                )
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                        .background(MaterialTheme.colorScheme.surface)
+                        .padding(20.dp)
+                ) {
+                    Text(
+                        text = "كارت المشاركة",
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.End,
+                        fontFamily = Cairo,
+                        fontWeight = FontWeight.Black,
+                        fontSize = 20.sp,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    listOf(
+                        Triple("4:5", "1080×1350", ShareCard.HEIGHT_4X5),
+                        Triple("1:1", "1080×1080", ShareCard.HEIGHT_1X1)
+                    ).forEach { (label, size, height) ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(56.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                                .clickable {
+                                    sheet = false
+                                    shareCard(context, cardData, height)
+                                }
+                                .testTag("share-${label.replace(":", "x")}"),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "$label  ·  $size",
+                                fontFamily = Cairo,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                        Spacer(Modifier.height(10.dp))
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .clickable { sheet = false }
+                            .testTag("share-cancel"),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "إلغاء",
+                            fontFamily = Cairo,
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
             }
         }
     }

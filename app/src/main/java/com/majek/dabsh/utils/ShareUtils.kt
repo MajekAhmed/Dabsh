@@ -168,10 +168,11 @@ object ShareCard {
 }
 
 /** Saves the card and hands it to the share sheet as a picture. */
-fun shareCard(context: Context, data: ShareCardData) {
-    val bitmap = ShareCard.render(context, data)
+fun shareCard(context: Context, data: ShareCardData, height: Int = ShareCard.HEIGHT_4X5) {
+    val bitmap = ShareCard.render(context, data, height)
     val dir = File(context.cacheDir, "share").apply { mkdirs() }
-    val file = File(dir, "dabsh-victory-${System.currentTimeMillis()}.png")
+    val ratio = if (height == ShareCard.HEIGHT_1X1) "1x1" else "4x5"
+    val file = File(dir, "dabsh-victory-$ratio-${System.currentTimeMillis()}.png")
     FileOutputStream(file).use { out -> bitmap.compress(Bitmap.CompressFormat.PNG, 100, out) }
 
     val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)

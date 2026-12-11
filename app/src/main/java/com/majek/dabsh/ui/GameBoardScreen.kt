@@ -3,7 +3,15 @@ package com.majek.dabsh.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -15,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,10 +32,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
@@ -89,6 +100,8 @@ fun GameBoardScreen(
                     nameSize = nameSize,
                     scoreSize = scoreSize,
                     onTap = { vm.openEditor(index) },
+                    onLongPress = { vm.openHistory(index) },
+                    isTurn = vm.turnIndex == index,
                     modifier = Modifier.weight(1f)
                 )
                 if (index < vm.sides.lastIndex) {
@@ -109,6 +122,7 @@ fun GameBoardScreen(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun Stripe(
     side: Side,
@@ -117,10 +131,31 @@ private fun Stripe(
     nameSize: Int,
     scoreSize: Int,
     onTap: () -> Unit,
+    onLongPress: () -> Unit,
+    isTurn: Boolean,
     modifier: Modifier = Modifier
 ) {
     val slot = PlayerSlot.of(index)
     val dark = androidx.compose.foundation.isSystemInDarkTheme()
+
+    // A slow pulse on the side whose turn it is, so it is clear where the next round goes
+    // without adding another element to the board.
+    val context = LocalContext.current
+    val reduceMotion = remember(context) {
+        android.provider.Settings.Global.getFloat(
+            context.contentResolver,
+            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f
+        ) == 0f
+    }
+    val transition = rememberInfiniteTransition(label = "turn")
+    val pulse by transition.animateFloat(
+        initialValue = 0.35f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+        label = "turn-pulse"
+    )
+    val glow = if (isTurn && !reduceMotion) pulse else if (isTurn) 1f else 0f
 
     Box(
         modifier = modifier
@@ -143,8 +178,13 @@ private fun Stripe(
         Box(
             modifier = panelModifier
                 .background(slot.panel)
-                .border(1.dp, slot.panelBorder(dark), RoundedCornerShape(if (teams) 15.dp else 11.dp))
-                .clickable { onTap() }
+                .border(
+                    width = if (isTurn) 2.dp else 1.dp,
+                    color = if (isTurn) lerp(slot.panelBorder(dark), slot.onSurface, glow * 0.55f)
+                    else slot.panelBorder(dark),
+                    shape = RoundedCornerShape(if (teams) 15.dp else 11.dp)
+                )
+                .combinedClickable(onClick = onTap, onLongClick = onLongPress)
                 .testTag("player-$index"),
             contentAlignment = Alignment.Center
         ) {
@@ -152,6 +192,16 @@ private fun Stripe(
                 val density = LocalDensity.current
                 val maxTextWidth = with(density) { (maxWidth - 60.dp).toPx() }.toInt()
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (isTurn) {
+                        Box(
+                            modifier = Modifier
+                                .padding(bottom = 6.dp)
+                                .size(8.dp)
+                                .clip(CircleShape)
+                                .background(slot.onSurface.copy(alpha = 0.35f + 0.65f * glow))
+                                .testTag("turn-dot-$index")
+                        )
+                    }
                     AutoSizeText(
                         text = side.name.ifBlank { "لاعب ${index + 1}" },
                         style = TextStyle(

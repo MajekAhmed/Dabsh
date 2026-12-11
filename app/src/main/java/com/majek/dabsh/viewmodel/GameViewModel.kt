@@ -101,14 +101,79 @@ class GameViewModel(private val state: SavedStateHandle) : ViewModel() {
     }
 
     fun openEditor(index: Int) {
-        if (index in sides.indices) editingSide = index
+        if (index in sides.indices) {
+            editingSide = index
+            editingRound = null
+        }
+    }
+
+    /** Opens the keypad on an existing round so it can be corrected in place. */
+    fun beginEditRound(side: Int, round: Int) {
+        if (side in sides.indices && round in sides[side].rounds.indices) {
+            editingSide = side
+            editingRound = round
+        }
     }
 
     fun closeEditor() {
         editingSide = null
+        editingRound = null
+    }
+
+    /**
+     * Puts back whatever was last removed or corrected. The bar that offers this lives for two
+     * seconds on the board, so a mistaken tap costs one tap to fix instead of a lost round.
+     */
+    fun undoLastAction(): Boolean {
+        val action = lastAction ?: return false
+        val restored = when (action) {
+            is UndoAction.Removed -> {
+                val rounds = sides.getOrNull(action.side)?.rounds ?: return false
+                rounds.add(action.index.coerceIn(0, rounds.size), action.points)
+                true
+            }
+            is UndoAction.Edited -> {
+                val rounds = sides.getOrNull(action.side)?.rounds ?: return false
+                if (action.index !in rounds.indices) return false
+                rounds[action.index] = action.previous
+                true
+            }
+        }
+        if (!restored) return false
+        lastAction = null
+        lastRemoval = null
+        phase = if (sides.any { it.score >= targetScore }) GamePhase.Finished else GamePhase.Playing
+        persist()
+        return true
     }
 
     data class Removal(val playerIndex: Int, val roundIndex: Int, val points: Int)
+
+    /** The last change to a round that can be put back, for the undo bar on the board. */
+    sealed interface UndoAction {
+        val side: Int
+        data class Removed(override val side: Int, val index: Int, val points: Int) : UndoAction
+        data class Edited(override val side: Int, val index: Int, val previous: Int) : UndoAction
+    }
+
+    var lastAction by mutableStateOf<UndoAction?>(null)
+        private set
+
+    /** The side whose round history is open, if any. */
+    var historySide by mutableStateOf<Int?>(null)
+        private set
+
+    fun openHistory(index: Int) {
+        if (index in sides.indices) historySide = index
+    }
+
+    fun closeHistory() {
+        historySide = null
+    }
+
+    /** The round being corrected inside the points popup, or null when a new round is entered. */
+    var editingRound by mutableStateOf<Int?>(null)
+        private set
 
     init {
         restore()
@@ -170,6 +235,7 @@ class GameViewModel(private val state: SavedStateHandle) : ViewModel() {
         if (index !in sides.indices || points !in MIN_ROUND..MAX_ROUND) return false
         sides[index].rounds.add(points)
         lastRemoval = null
+        lastAction = null
         phase = if (sides.any { it.score >= targetScore }) GamePhase.Finished else GamePhase.Playing
         persist()
         return true
@@ -180,6 +246,7 @@ class GameViewModel(private val state: SavedStateHandle) : ViewModel() {
         if (playerIndex !in sides.indices || points !in MIN_ROUND..MAX_ROUND) return false
         val rounds = sides[playerIndex].rounds
         if (roundIndex !in rounds.indices) return false
+        lastAction = UndoAction.Edited(playerIndex, roundIndex, rounds[roundIndex])
         rounds[roundIndex] = points
         phase = if (sides.any { it.score >= targetScore }) GamePhase.Finished else GamePhase.Playing
         persist()
@@ -193,6 +260,7 @@ class GameViewModel(private val state: SavedStateHandle) : ViewModel() {
         // Kept so a removal can be undone: the screen can offer "تراجع" without a second copy
         // of the game state anywhere.
         lastRemoval = Removal(playerIndex, roundIndex, rounds.removeAt(roundIndex))
+        lastAction = UndoAction.Removed(playerIndex, roundIndex, lastRemoval!!.points)
         phase = if (sides.any { it.score >= targetScore }) GamePhase.Finished else GamePhase.Playing
         persist()
         return true
@@ -206,6 +274,7 @@ class GameViewModel(private val state: SavedStateHandle) : ViewModel() {
         val at = removal.roundIndex.coerceIn(0, rounds.size)
         rounds.add(at, removal.points)
         lastRemoval = null
+        lastAction = null
         persist()
         return true
     }
@@ -299,6 +368,20 @@ class GameViewModel(private val state: SavedStateHandle) : ViewModel() {
     }
 
     private fun restore() {
+        // The setup draft is restored first and on its own: it exists before any game does, so
+        // it must not depend on a saved board.
+        state.get<ArrayList<String>>(KEY_DRAFT_NAMES)?.let { saved ->
+            draftNames.indices.forEach { i -> if (i < saved.size) draftNames[i] = saved[i] }
+        }
+        state.get<ArrayList<String>>(KEY_DRAFT_TEAMS)?.let { saved ->
+            draftTeams.indices.forEach { i -> if (i < saved.size) draftTeams[i] = saved[i] }
+        }
+        draftCount = state.get<Int>(KEY_DRAFT_COUNT) ?: 2
+        draftMode = runCatching { GameMode.valueOf(state.get<String>(KEY_DRAFT_MODE) ?: "") }
+            .getOrDefault(GameMode.Solo)
+        draftTarget = state.get<Int>(KEY_DRAFT_TARGET) ?: 100
+        editingSide = state.get<Int>(KEY_EDITING)
+
         val names = state.get<ArrayList<String>>(KEY_NAMES) ?: return
         val rounds = state.get<ArrayList<Int>>(KEY_ROUNDS) ?: ArrayList()
         val roundCounts = state.get<ArrayList<Int>>(KEY_ROUND_COUNTS) ?: ArrayList()
@@ -311,17 +394,6 @@ class GameViewModel(private val state: SavedStateHandle) : ViewModel() {
         phase = runCatching { GamePhase.valueOf(state.get<String>(KEY_PHASE) ?: "") }
             .getOrDefault(if (names.isEmpty()) GamePhase.Setup else GamePhase.Playing)
         turnIndex = state.get<Int>(KEY_TURN) ?: 0
-        state.get<ArrayList<String>>(KEY_DRAFT_NAMES)?.let { saved ->
-            draftNames.indices.forEach { i -> if (i < saved.size) draftNames[i] = saved[i] }
-        }
-        state.get<ArrayList<String>>(KEY_DRAFT_TEAMS)?.let { saved ->
-            draftTeams.indices.forEach { i -> if (i < saved.size) draftTeams[i] = saved[i] }
-        }
-        draftCount = state.get<Int>(KEY_DRAFT_COUNT) ?: 2
-        draftMode = runCatching { GameMode.valueOf(state.get<String>(KEY_DRAFT_MODE) ?: "") }
-            .getOrDefault(GameMode.Solo)
-        draftTarget = state.get<Int>(KEY_DRAFT_TARGET) ?: 100
-        editingSide = state.get<Int>(KEY_EDITING)
 
         sides.clear()
         var roundCursor = 0

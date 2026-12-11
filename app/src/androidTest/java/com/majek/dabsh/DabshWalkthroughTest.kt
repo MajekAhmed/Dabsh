@@ -222,10 +222,45 @@ class DabshWalkthroughTest {
             addRound(1, "10")
         }
 
-        step("victory") {
-            addRound(0, "20")
-            awaitTag("share-card", 15_000)
+        step("history-sheet") {
+            rule.onNodeWithTag("player-0").performClick()
+            awaitTag("open-history")
+            rule.onNodeWithTag("open-history").performClick()
+            awaitTag("history-sheet", 15_000)
+            settle(400)
+        }
+
+        step("history-delete") {
+            rule.onNodeWithTag("delete-round-0").performClick()
+            awaitTag("undo-bar", 15_000)
+            settle(300)
+        }
+
+        step("undo-restores") {
+            rule.onNodeWithTag("undo-action").performClick()
+            settle(500)
+        }
+
+        step("history-edit-to-victory") {
+            rule.onNodeWithTag("edit-round-1").performClick()
+            awaitTag("round-value", 15_000)
+            rule.onNodeWithTag("key-clear").performClick()
+            rule.onNodeWithTag("key-3").performClick()
+            rule.onNodeWithTag("key-0").performClick()
+            rule.onNodeWithTag("key-ok").performClick()
+            awaitTag("share-card", 20_000)
             settle(1_500)
+        }
+
+        step("share-sheet") {
+            rule.onNodeWithTag("share-card").performClick()
+            awaitTag("share-4x5", 15_000)
+            settle(400)
+        }
+
+        step("share-sheet-cancelled") {
+            rule.onNodeWithTag("share-cancel").performClick()
+            settle(400)
         }
 
         step("new-round") {
