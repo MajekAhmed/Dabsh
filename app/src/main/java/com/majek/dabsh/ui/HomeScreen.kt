@@ -1,13 +1,31 @@
 package com.majek.dabsh.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -15,112 +33,126 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.majek.dabsh.viewmodel.GameViewModel
 
+private const val MIN_TARGET = 1
+private const val MAX_TARGET = 9999
+private const val MAX_PLAYERS = 4
+
 @Composable
 fun HomeScreen(navController: NavController, viewModel: GameViewModel) {
     val focusManager = LocalFocusManager.current
-    var playerCount by remember { mutableStateOf(2) }
-    var targetScore by remember { mutableStateOf("101") }
-    val names = remember { mutableStateListOf("", "", "", "") }
+
+    // rememberSaveable, not remember: a rotation or a process death used to empty the names
+    // and reset the target while the player was still typing them.
+    var playerCount by rememberSaveable { mutableIntStateOf(2) }
+    var targetText by rememberSaveable { mutableStateOf("101") }
+    var targetError by rememberSaveable { mutableStateOf<String?>(null) }
+    var names by rememberSaveable { mutableStateOf(arrayListOf("", "", "", "")) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp)
-            .background(MaterialTheme.colorScheme.background),
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = "🎲 تطبيق دبش 🎲",
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
+        Text(
+            text = "🎲 تطبيق دبش 🎲",
+            fontSize = 28.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.testTag("title")
+        )
 
-            Spacer(modifier = Modifier.height(24.dp))
+        Text("كم عدد اللاعبين؟", fontSize = 18.sp)
 
-            Text("كم عدد اللاعبين؟", fontSize = 18.sp)
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.padding(vertical = 8.dp)
-            ) {
-                (2..4).forEach {
-                    Button(
-                        onClick = {
-                            playerCount = it
-                            for (i in names.indices) names[i] = ""
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (playerCount == it) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
-                        )
-                    ) {
-                        Text("$it لاعبين")
-                    }
+        androidx.compose.foundation.layout.Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            (2..MAX_PLAYERS).forEach { count ->
+                Button(
+                    onClick = {
+                        playerCount = count
+                        names = ArrayList(names.mapIndexed { index, name ->
+                            if (index < count) name else ""
+                        })
+                    },
+                    modifier = Modifier.testTag("players-$count"),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (playerCount == count) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.secondary
+                        }
+                    )
+                ) {
+                    Text("$count لاعبين")
                 }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            repeat(playerCount) { index ->
-                OutlinedTextField(
-                    value = names[index],
-                    onValueChange = { names[index] = it },
-                    label = { Text("اسم اللاعب ${index + 1}") },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            OutlinedTextField(
-                value = targetScore,
-                onValueChange = { targetScore = it },
-                label = { Text("النقاط اللازمة للفوز") },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Button(
-                onClick = {
-                    viewModel.players.clear()
-                    names.take(playerCount).forEach { name ->
-                        viewModel.addPlayer(if (name.isBlank()) "لاعب" else name)
-                    }
-                    viewModel.targetScore = targetScore.toIntOrNull() ?: 101
-                    navController.navigate("game")
-                    focusManager.clearFocus()
-                },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-            ) {
-                Text("ابدأ اللعب", fontSize = 20.sp)
             }
         }
 
-        // أزرار الوصول للإعدادات والسياسة
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            OutlinedButton(
-                onClick = { navController.navigate("settings") },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("⚙️ الإعدادات")
-            }
+        repeat(playerCount) { index ->
+            OutlinedTextField(
+                value = names[index],
+                onValueChange = { value ->
+                    names = ArrayList(names).also { it[index] = value }
+                },
+                label = { Text("اسم اللاعب ${index + 1}") },
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("name-$index")
+            )
+        }
 
-            OutlinedButton(
-                onClick = { navController.navigate("privacy") },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("🔒 سياسة الخصوصية")
-            }
+        OutlinedTextField(
+            value = targetText,
+            onValueChange = {
+                targetText = it
+                targetError = null
+            },
+            label = { Text("النقاط اللازمة للفوز") },
+            isError = targetError != null,
+            supportingText = { targetError?.let { Text(it) } },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("target")
+        )
+
+        Button(
+            onClick = {
+                val target = targetText.trim().toIntOrNull()
+                if (target == null || target < MIN_TARGET || target > MAX_TARGET) {
+                    // Used to fall back to 101 in silence, so a typo started a game nobody asked for.
+                    targetError = "اكتب رقم من ١ إلى ٩٩٩٩"
+                    return@Button
+                }
+                targetError = null
+                viewModel.startGame(names.take(playerCount), target)
+                focusManager.clearFocus()
+                navController.navigate("game")
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("start"),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+        ) {
+            Text("ابدأ اللعب", fontSize = 20.sp)
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // مدخل سياسة الخصوصية. شاشة الإعدادات اتشالت: كانت فيها مفاتيح مظهر ولغة
+        // مش بتعمل حاجة، ومفتاح مش شغال في تطبيق منشور مشكلة أكبر من غيابه.
+        OutlinedButton(
+            onClick = { navController.navigate("privacy") },
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("privacy-link")
+        ) {
+            Text("🔒 سياسة الخصوصية")
         }
     }
 }
