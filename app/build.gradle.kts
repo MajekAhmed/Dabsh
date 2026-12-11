@@ -12,9 +12,9 @@ android {
         applicationId = "com.majek.dabsh"
         minSdk = 21
         targetSdk = 36
-        // 4 / 1.3: the new flow (splash, mode, setup steps, split board, popups, share card).
-        versionCode = 4
-        versionName = "1.3"
+        // 5 / 1.4: the typed target, rematch, text share, landscape board, ads consent.
+        versionCode = 5
+        versionName = "1.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -103,6 +103,8 @@ dependencies {
 
     // Ads: banners only, and only in the slot at the bottom of home and result.
     implementation(libs.play.services.ads)
+    // Google's consent SDK: the EEA/UK form AdMob requires before a personalized ad.
+    implementation(libs.user.messaging.platform)
     implementation(libs.androidx.foundation)
 
     // Testing

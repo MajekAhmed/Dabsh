@@ -1,19 +1,19 @@
 package com.majek.dabsh.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -32,13 +33,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -53,12 +57,12 @@ import com.majek.dabsh.viewmodel.GameMode
 import com.majek.dabsh.viewmodel.GameViewModel
 
 /**
- * The board: one horizontal stripe per player or team, top to bottom.
+ * The board: one stripe per player or team.
  *
- * Every mode uses the same split, so there is one layout here and not four. The stripes divide
- * whatever height is left above the banner, which is why no stripe is ever clipped by it. The
- * panel inside a stripe is the touch target that opens that side's points popup, and it carries
- * the side's own colour, so a player taps their own colour.
+ * Portrait stacks the stripes; landscape puts them side by side, because four stripes in a
+ * landscape phone left each one shorter than its own name and score. Every mode uses the same
+ * stripe, so there is one layout here and not four. The panel inside a stripe is the touch
+ * target that opens that side's points popup, and it carries the side's own colour.
  */
 @Composable
 fun GameBoardScreen(
@@ -90,21 +94,38 @@ fun GameBoardScreen(
     }
 
     AppFrame {
-        Column(Modifier.fillMaxSize()) {
-            vm.sides.forEachIndexed { index, side ->
-                Stripe(
-                    side = side,
-                    index = index,
-                    teams = teams,
-                    nameSize = nameSize,
-                    scoreSize = scoreSize,
-                    onTap = { vm.openEditor(index) },
-                    onLongPress = { vm.openHistory(index) },
-                    isTurn = vm.turnIndex == index,
-                    modifier = Modifier.weight(1f)
-                )
-                if (index < vm.sides.lastIndex) {
-                    Spacer(Modifier.fillMaxWidth().height(2.dp).background(separator))
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val landscape = maxWidth > maxHeight
+            val rows = if (landscape) gridRows(count) else listOf(vm.sides.indices.toList())
+
+            Column(Modifier.fillMaxSize()) {
+                rows.forEachIndexed { rowIndex, row ->
+                    Row(Modifier.fillMaxWidth().weight(1f)) {
+                        row.forEachIndexed { cellIndex, sideIndex ->
+                            val side = vm.sides.getOrNull(sideIndex)
+                            if (side == null) {
+                                Spacer(Modifier.weight(1f))
+                            } else {
+                                Stripe(
+                                    side = side,
+                                    index = sideIndex,
+                                    teams = teams,
+                                    nameSize = nameSize,
+                                    scoreSize = scoreSize,
+                                    onTap = { vm.openEditor(sideIndex) },
+                                    onLongPress = { vm.openHistory(sideIndex) },
+                                    isTurn = vm.turnIndex == sideIndex,
+                                    modifier = Modifier.weight(1f).fillMaxHeight()
+                                )
+                            }
+                            if (cellIndex < row.lastIndex) {
+                                Spacer(Modifier.width(2.dp).fillMaxHeight().background(separator))
+                            }
+                        }
+                    }
+                    if (rowIndex < rows.lastIndex) {
+                        Spacer(Modifier.fillMaxWidth().height(2.dp).background(separator))
+                    }
                 }
             }
         }
@@ -119,6 +140,15 @@ fun GameBoardScreen(
             }
         )
     }
+}
+
+/**
+ * Two sides share a row in landscape; three or four sit in a 2x2 grid, the last cell left empty
+ * so every stripe keeps the same size.
+ */
+internal fun gridRows(count: Int): List<List<Int>> = when {
+    count <= 2 -> listOf((0 until count).toList())
+    else -> listOf((0 until 2).toList(), (2 until count).toList())
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -174,7 +204,7 @@ private fun Stripe(
                 .clip(RoundedCornerShape(11.dp))
         }
 
-        Box(
+        BoxWithConstraints(
             modifier = panelModifier
                 .background(slot.panel)
                 .border(
@@ -183,10 +213,25 @@ private fun Stripe(
                     else slot.panelBorder(dark),
                     shape = RoundedCornerShape(if (teams) 15.dp else 11.dp)
                 )
-                .combinedClickable(onClick = onTap, onLongClick = onLongPress)
+                .combinedClickable(
+                    // The long press is the only way to the round history, so it carries a label
+                    // of its own: without it TalkBack reads it as an unnamed long click.
+                    onClickLabel = "أضف نقاط",
+                    onLongClickLabel = "سجل الجولات",
+                    onClick = onTap,
+                    onLongClick = onLongPress
+                )
+                .semantics {
+                    contentDescription = "${side.name}، ${side.score} نقطة"
+                    if (isTurn) stateDescription = "دورك"
+                }
                 .testTag("player-$index"),
             contentAlignment = Alignment.Center
         ) {
+            // A stripe in landscape can be shorter than the sizes the design table gives, so
+            // both the name and the score are measured against the box they actually have.
+            val heightFactor = (maxHeight / 150.dp).coerceIn(0.45f, 1f)
+
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -209,21 +254,23 @@ private fun Stripe(
                     style = TextStyle(
                         fontFamily = Cairo,
                         fontWeight = FontWeight.Bold,
-                        fontSize = nameSize.sp,
+                        fontSize = (nameSize * heightFactor).sp,
                         color = slot.onSurface
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.height(if (teams) 8.dp else 2.dp))
-                Text(
+                AutoSizeText(
                     text = "${side.score}",
+                    style = TextStyle(
+                        fontFamily = Cairo,
+                        fontWeight = FontWeight.Black,
+                        fontSize = (scoreSize * heightFactor).sp,
+                        fontFeatureSettings = "tnum",
+                        color = slot.onSurface
+                    ),
                     modifier = Modifier.fillMaxWidth(),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    fontFamily = Cairo,
-                    fontWeight = FontWeight.Black,
-                    fontSize = scoreSize.sp,
-                    style = TextStyle(fontFeatureSettings = "tnum"),
-                    color = slot.onSurface
+                    minScale = 0.55f
                 )
             }
         }
@@ -253,6 +300,7 @@ private fun ExitDialog(onDismiss: () -> Unit, onExit: () -> Unit) {
                 fontFamily = Cairo,
                 fontWeight = FontWeight.Bold,
                 fontSize = 20.sp,
+                lineHeight = 30.sp,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(Modifier.height(6.dp))
@@ -260,6 +308,7 @@ private fun ExitDialog(onDismiss: () -> Unit, onExit: () -> Unit) {
                 text = "النتيجة هتتحفظ، وتقدر ترجع تكملها بعدين",
                 fontFamily = Cairo,
                 fontSize = 13.sp,
+                lineHeight = 20.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(18.dp))

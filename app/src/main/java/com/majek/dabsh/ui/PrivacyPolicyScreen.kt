@@ -1,9 +1,18 @@
 package com.majek.dabsh.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -46,7 +55,8 @@ fun PrivacyPolicyScreen() {
         )
         Text(
             text = "دبش تطبيق لحساب نقاط الجولات في الدومينو والألعاب المشابهة. " +
-                "لا يجمع أي بيانات، ولا يطلب أي أذونات، ولا يتصل بالإنترنت.",
+                "التطبيق نفسه لا يجمع أي بيانات، ويعمل بدون إنترنت؛ والشيء الوحيد الذي يستخدم " +
+                "الاتصال هو شريط الإعلان في أسفل الشاشة.",
             style = MaterialTheme.typography.bodyLarge,
             lineHeight = 26.sp
         )
@@ -58,37 +68,41 @@ fun PrivacyPolicyScreen() {
         )
         PolicySection(
             title = "٢. البيانات التي نجمعها",
-            body = "لا شيء. لا يجمع دبش أي معلومات شخصية ولا يرسلها. لا يوجد حساب ولا تسجيل دخول. " +
-                "لا يجمع التطبيق اسمك أو بريدك الإلكتروني أو رقم هاتفك أو جهات اتصالك أو موقعك " +
-                "أو معرّفات الجهاز أو معرّف الإعلانات أو بيانات الاستخدام أو إحصاءات الأعطال " +
-                "أو أي ملف على جهازك."
+            body = "لا شيء. لا يجمع دبش أي معلومات شخصية ولا يرسلها، ولا يوجد حساب ولا تسجيل " +
+                "دخول. لا يجمع التطبيق اسمك أو بريدك الإلكتروني أو رقم هاتفك أو جهات اتصالك " +
+                "أو موقعك أو أي ملف على جهازك، ولا يرسل إليه شيئًا. الاستثناء الوحيد هو إعلان " +
+                "Google AdMob: جوجل هي التي تختار الإعلان وقد تستخدم معرّف الإعلانات في جهازك " +
+                "لعرض إعلان مناسب، وذلك وفق سياسة خصوصية جوجل، وليس عند دبش أي وصول إلى هذه " +
+                "البيانات."
         )
         PolicySection(
             title = "٣. الأذونات",
-            body = "لا يطلب دبش أي أذونات أندرويد على الإطلاق: لا إنترنت، ولا موقع، ولا كاميرا، " +
-                "ولا ميكروفون، ولا جهات اتصال، ولا صور أو ملفات، ولا رسائل، ولا سجل مكالمات. " +
-                "ولأن التطبيق لا يملك إذن الإنترنت، فهو غير قادر على إرسال أي شيء خارج جهازك " +
-                "من تلقاء نفسه."
+            body = "إذن واحد فقط: الإنترنت، ولا سبب له غير شريط الإعلان. لا يطلب دبش الموقع ولا " +
+                "الكاميرا ولا الميكروفون ولا جهات الاتصال ولا الصور أو الملفات ولا الرسائل ولا " +
+                "سجل المكالمات. وإذا لم يوجد اتصال، يعمل الحساب بالكامل ويختفي شريط الإعلان " +
+                "وحده."
         )
         PolicySection(
             title = "٤. البيانات المحفوظة على جهازك",
-            body = "لا يحفظ دبش أي شيء. أسماء اللاعبين ونقاط الجولات وهدف الفوز التي تدخلها تبقى " +
-                "في ذاكرة التطبيق أثناء استخدامه فقط، وتُفقد عند إغلاق التطبيق. لا توجد قاعدة " +
-                "بيانات ولا ملف إعدادات ولا نسخة احتياطية."
+            body = "أسماء اللاعبين ونقاط الجولات وهدف الفوز تبقى على جهازك وحده. تُحفظ حالة " +
+                "اللعبة في ذاكرة التطبيق عشان ترجع لنفس الجولة لو النظام أغلق التطبيق، وتُفقد " +
+                "عند إغلاقه من قائمة التطبيقات. لا توجد قاعدة بيانات ولا ملف إعدادات ولا نسخة " +
+                "احتياطية، ولا يخرج أي منها من الجهاز."
         )
         PolicySection(
             title = "٥. المشاركة",
-            body = "يوجد في دبش زر مشاركة واحد. عند الضغط عليه يسلّم التطبيق ملخصًا نصيًا قصيرًا " +
-                "للنقاط إلى قائمة المشاركة في أندرويد، وأنت تختار التطبيق الذي يستلمه. هذه هي " +
-                "المرة الوحيدة التي يخرج فيها أي محتوى من دبش. لا يرسل التطبيق النص إلى أي جهة " +
-                "بنفسه، ولا يحتفظ بنسخة، ولا يسجّل التطبيق الذي اخترته. وإذا شاركت النص فعلًا، " +
-                "يتعامل التطبيق الذي اخترته معه وفق سياسة الخصوصية الخاصة به."
+            body = "في شاشة الفوز زرّان: مشاركة كارت صورة، ومشاركة النتيجة كنص. الاثنان يسلّمان " +
+                "المحتوى إلى قائمة المشاركة في أندرويد وأنت تختار التطبيق الذي يستلمه؛ لا يرسل " +
+                "دبش شيئًا بنفسه ولا يحتفظ بنسخة ولا يسجّل التطبيق الذي اخترته. وإذا شاركت، " +
+                "يتعامل التطبيق الذي اخترته مع المحتوى وفق سياسته."
         )
         PolicySection(
             title = "٦. الأطراف الأخرى",
-            body = "لا يحتوي دبش على أي إعلانات أو أدوات تحليل أو تتبّع أو إحصاءات أعطال أو أدوات " +
-                "تواصل اجتماعي. لا توجد خدمات خارجية ولا ملفات تعريف ارتباط، ولا تُباع أي بيانات " +
-                "أو تُشارك مع أي جهة."
+            body = "الطرف الخارجي الوحيد هو Google AdMob لشريط الإعلان، وسياسة جوجل تحكم ما " +
+                "تجمعه: policies.google.com/privacy. لا توجد أدوات تحليل ولا تتبّع ولا إحصاءات " +
+                "أعطال ولا أدوات تواصل اجتماعي، ولا تُباع أي بيانات أو تُشارك مع أي جهة أخرى. " +
+                "ولمستخدمي أوروبا: يظهر نموذج موافقة الإعلانات مرة واحدة، وتقدر تغيّر اختيارك " +
+                "في أي وقت من زر «إعدادات الخصوصية» في هذه الشاشة."
         )
         PolicySection(
             title = "٧. الأطفال",
@@ -108,6 +122,30 @@ fun PrivacyPolicyScreen() {
             title = "١٠. التواصل",
             body = "لأي سؤال عن هذه السياسة: owen.ar2002@gmail.com"
         )
+
+        val consent = LocalAdConsent.current
+        val context = LocalContext.current
+        if (consent.privacyOptionsRequired) {
+            val activity = context as? android.app.Activity
+            if (activity != null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .clickable { consent.showPrivacyOptions(activity) }
+                        .testTag("privacy-options"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "إعدادات الخصوصية",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
 
         Text(
             text = "النسخة المنشورة على الإنترنت، بنفس النص: majekahmed.github.io/Dabsh",

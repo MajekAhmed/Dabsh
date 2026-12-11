@@ -1,5 +1,6 @@
 package com.majek.dabsh.ui
 
+import android.widget.FrameLayout
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -15,10 +16,7 @@ import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -28,12 +26,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.google.android.gms.ads.AdListener
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.AdSize
-import com.google.android.gms.ads.AdView
-import com.google.android.gms.ads.LoadAdError
-import com.google.android.gms.ads.MobileAds
 import com.majek.dabsh.ui.theme.Cairo
 
 /**
@@ -43,10 +35,11 @@ import com.majek.dabsh.ui.theme.Cairo
  * part of the bottom bar, so the screen above it is measured against what is left and nothing
  * is ever covered. The height is held while the banner loads so the layout does not jump, and
  * the strip collapses when the load fails instead of leaving a labelled hole.
+ *
+ * The banner itself belongs to [BannerController], which lives as long as the activity: this
+ * composable only puts it on screen, so moving between screens no longer makes a new request.
  */
 const val BANNERS_ENABLED = true
-
-private enum class BannerState { Loading, Loaded, Failed }
 
 private val BannerLight = Color(0xFFE5E5E5)
 private val BannerDark = Color(0xFF0A0F19)
@@ -55,17 +48,22 @@ private val BannerLine = Color(0xFF2A3A55)
 @Composable
 fun BannerSlot(modifier: Modifier = Modifier) {
     val dark = androidx.compose.foundation.isSystemInDarkTheme()
+    val controller = LocalBannerController.current
+    val consent = LocalAdConsent.current
     val background = if (dark) BannerDark else BannerLight
     val widthDp = LocalConfiguration.current.screenWidthDp
-    var state by remember { mutableStateOf(if (BANNERS_ENABLED) BannerState.Loading else BannerState.Failed) }
+    val state = controller?.state ?: BannerState.Failed
+    // No ad request goes out before the consent gate has answered one way or the other.
+    val waitingForConsent = consent.state == AdConsentState.Pending
+    val visible = BANNERS_ENABLED && state != BannerState.Failed && controller != null
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(if (state == BannerState.Failed) MaterialTheme.colorScheme.background else background)
+            .background(if (visible) background else MaterialTheme.colorScheme.background)
     ) {
         AnimatedVisibility(
-            visible = state != BannerState.Failed,
+            visible = visible,
             enter = expandVertically(),
             exit = shrinkVertically()
         ) {
@@ -80,39 +78,27 @@ fun BannerSlot(modifier: Modifier = Modifier) {
                         .testTag("banner-slot"),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (state == BannerState.Loading) {
+                    if (state == BannerState.Loading || waitingForConsent) {
                         Text(
                             text = "مساحة إعلان",
                             fontFamily = Cairo,
                             fontWeight = FontWeight.Normal,
                             fontSize = 11.sp,
+                            lineHeight = 16.sp,
                             color = if (dark) Color(0xFF8A93A5) else Color(0xFF8A8F99)
                         )
                     }
-                    AndroidView(
-                        modifier = Modifier.fillMaxWidth(),
-                        factory = { context ->
-                            // The SDK starts here, the first time a banner is actually needed,
-                            // instead of on the main thread during activity start.
-                            MobileAds.initialize(context) {}
-                            AdView(context).apply {
-                                adUnitId = AdsConfig.bannerUnitId
-                                setAdSize(
-                                    AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, widthDp)
-                                )
-                                adListener = object : AdListener() {
-                                    override fun onAdLoaded() {
-                                        state = BannerState.Loaded
-                                    }
-
-                                    override fun onAdFailedToLoad(error: LoadAdError) {
-                                        state = BannerState.Failed
-                                    }
+                    if (controller != null && !waitingForConsent) {
+                        AndroidView(
+                            modifier = Modifier.fillMaxWidth(),
+                            factory = { context ->
+                                FrameLayout(context).also { host ->
+                                    controller.attach(host, widthDp)
                                 }
-                                loadAd(AdRequest.Builder().build())
-                            }
-                        }
-                    )
+                            },
+                            onRelease = { host -> controller.detach(host) }
+                        )
+                    }
                 }
             }
         }

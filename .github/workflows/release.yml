@@ -68,6 +68,27 @@ jobs:
           DABSH_KEY_PASSWORD: ${{ secrets.DABSH_KEY_PASSWORD }}
         run: ./gradlew assembleRelease --no-daemon
 
+      - name: التحقق من رقم النسخة داخل الملف المبني
+        run: |
+          set -euo pipefail
+          APK=app/build/outputs/apk/release/app-release.apk
+          AAPT2="$(ls "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/build-tools/*/aapt2 | sort -V | tail -1)"
+          BADGING="$("$AAPT2" dump badging "$APK" | head -1)"
+          echo "$BADGING"
+          EXPECTED_CODE="$(grep -oP 'versionCode\s*=\s*\K[0-9]+' app/build.gradle.kts | head -1)"
+          EXPECTED_NAME="$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -1)"
+          ACTUAL_CODE="$(printf '%s' "$BADGING" | grep -oP "versionCode='\K[0-9]+")"
+          ACTUAL_NAME="$(printf '%s' "$BADGING" | grep -oP "versionName='\K[^']+")"
+          echo "gradle: $EXPECTED_CODE / $EXPECTED_NAME — apk: $ACTUAL_CODE / $ACTUAL_NAME"
+          if [ "$ACTUAL_CODE" != "$EXPECTED_CODE" ]; then
+            echo "::error::versionCode في الأبك ($ACTUAL_CODE) مش زي اللي في gradle ($EXPECTED_CODE)"
+            exit 1
+          fi
+          if [ "$ACTUAL_NAME" != "$EXPECTED_NAME" ]; then
+            echo "::error::versionName في الأبك ($ACTUAL_NAME) مش زي اللي في gradle ($EXPECTED_NAME)"
+            exit 1
+          fi
+
       - name: التحقق من توقيع APK
         run: |
           set -euo pipefail

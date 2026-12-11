@@ -32,7 +32,7 @@ class GameViewModelStateTest {
         assertEquals(listOf(0), second.players[1].rounds.toList())
         assertEquals(15, second.players[0].score)
         assertEquals(51, second.targetScore)
-        assertNull(second.getWinner())
+        assertEquals("أحمد", second.winner()?.name)
     }
 
     @Test

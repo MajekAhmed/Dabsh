@@ -42,9 +42,6 @@ class GameViewModel(private val state: SavedStateHandle) : ViewModel() {
     var turnIndex by mutableIntStateOf(0)
         private set
 
-    var lastRemoval: Removal? = null
-        private set
-
     // ---- setup draft -------------------------------------------------------------------
     // Held here rather than in the screens: the three setup steps are separate destinations,
     // so anything remembered inside one of them is gone the moment the user moves on, and a
@@ -56,6 +53,10 @@ class GameViewModel(private val state: SavedStateHandle) : ViewModel() {
     var draftMode by mutableStateOf(GameMode.Solo)
         private set
     var draftTarget by mutableIntStateOf(100)
+        private set
+
+    /** What the target field actually holds, digits and all, so a half-typed number survives. */
+    var draftTargetText by mutableStateOf(DEFAULT_TARGET.toString())
         private set
 
     /** The side whose points popup is open, if any. */
@@ -88,8 +89,25 @@ class GameViewModel(private val state: SavedStateHandle) : ViewModel() {
 
     fun chooseTarget(target: Int) {
         draftTarget = target.coerceIn(MIN_TARGET, MAX_TARGET)
+        draftTargetText = draftTarget.toString()
         persistDraft()
     }
+
+    /**
+     * The target is typed by hand, not picked from a ladder: games that end at 102 or 205 exist.
+     * Only digits get in, four at most, and the field is allowed to be empty or out of range so
+     * the screen can say why the start button is off.
+     */
+    fun typeTarget(raw: String) {
+        draftTargetText = raw.filter { it.isDigit() }.take(MAX_TARGET_DIGITS)
+        val value = draftTargetText.toIntOrNull()
+        if (value != null && value in MIN_TARGET..MAX_TARGET) draftTarget = value
+        persistDraft()
+    }
+
+    /** True when the field holds a number the game can actually start with. */
+    val draftTargetIsValid: Boolean
+        get() = draftTargetText.toIntOrNull()?.let { it in MIN_TARGET..MAX_TARGET } == true
 
     /** Starts from what the setup screens collected, then leaves the draft alone for next time. */
     fun startFromDraft() {
@@ -141,13 +159,10 @@ class GameViewModel(private val state: SavedStateHandle) : ViewModel() {
         }
         if (!restored) return false
         lastAction = null
-        lastRemoval = null
         phase = if (sides.any { it.score >= targetScore }) GamePhase.Finished else GamePhase.Playing
         persist()
         return true
     }
-
-    data class Removal(val playerIndex: Int, val roundIndex: Int, val points: Int)
 
     /** The last change to a round that can be put back, for the undo bar on the board. */
     sealed interface UndoAction {
@@ -207,7 +222,7 @@ class GameViewModel(private val state: SavedStateHandle) : ViewModel() {
         targetScore = target.coerceIn(MIN_TARGET, MAX_TARGET)
         phase = GamePhase.Playing
         turnIndex = 0
-        lastRemoval = null
+        lastAction = null
         persist()
     }
 
@@ -234,7 +249,6 @@ class GameViewModel(private val state: SavedStateHandle) : ViewModel() {
     fun addRound(index: Int, points: Int): Boolean {
         if (index !in sides.indices || points !in MIN_ROUND..MAX_ROUND) return false
         sides[index].rounds.add(points)
-        lastRemoval = null
         lastAction = null
         phase = if (sides.any { it.score >= targetScore }) GamePhase.Finished else GamePhase.Playing
         persist()
@@ -258,38 +272,46 @@ class GameViewModel(private val state: SavedStateHandle) : ViewModel() {
         val rounds = sides[playerIndex].rounds
         if (roundIndex !in rounds.indices) return false
         // Kept so a removal can be undone: the screen can offer "تراجع" without a second copy
-        // of the game state anywhere.
-        lastRemoval = Removal(playerIndex, roundIndex, rounds.removeAt(roundIndex))
-        lastAction = UndoAction.Removed(playerIndex, roundIndex, lastRemoval!!.points)
+        // of the game state anywhere. One record of the last change, not two.
+        lastAction = UndoAction.Removed(playerIndex, roundIndex, rounds.removeAt(roundIndex))
         phase = if (sides.any { it.score >= targetScore }) GamePhase.Finished else GamePhase.Playing
         persist()
         return true
     }
 
     /** Puts the last removed round back where it was. Returns false when there is nothing to undo. */
-    fun undoLastRemoval(): Boolean {
-        val removal = lastRemoval ?: return false
-        if (removal.playerIndex !in sides.indices) return false
-        val rounds = sides[removal.playerIndex].rounds
-        val at = removal.roundIndex.coerceIn(0, rounds.size)
-        rounds.add(at, removal.points)
-        lastRemoval = null
-        lastAction = null
-        persist()
-        return true
-    }
+    fun undoLastRemoval(): Boolean =
+        if (lastAction is UndoAction.Removed) undoLastAction() else false
 
     fun removeLastRound(playerIndex: Int): Boolean {
         if (playerIndex !in sides.indices) return false
         return removeRound(playerIndex, sides[playerIndex].rounds.lastIndex)
     }
 
-    fun resetGame() {
+    /**
+     * Same players, every score back to zero. The group played a game and wants another one with
+     * the same names; making them type four names again is the thing this removes.
+     */
+    fun rematch(): Boolean {
+        if (sides.isEmpty()) return false
         sides.forEach { it.rounds.clear() }
-        lastRemoval = null
-        phase = if (sides.isEmpty()) GamePhase.Setup else GamePhase.Playing
+        lastAction = null
+        editingSide = null
+        editingRound = null
+        historySide = null
         turnIndex = 0
+        phase = GamePhase.Playing
         persist()
+        return true
+    }
+
+    fun resetGame() {
+        if (sides.isEmpty()) {
+            phase = GamePhase.Setup
+            persist()
+        } else {
+            rematch()
+        }
     }
 
     fun clearAllPlayers() {
@@ -302,7 +324,7 @@ class GameViewModel(private val state: SavedStateHandle) : ViewModel() {
     fun newRound() {
         sides.clear()
         editingSide = null
-        lastRemoval = null
+        lastAction = null
         turnIndex = 0
         phase = GamePhase.Setup
         persist()
@@ -314,10 +336,22 @@ class GameViewModel(private val state: SavedStateHandle) : ViewModel() {
         persist()
     }
 
-    fun getWinner(): Side? = sides.firstOrNull { it.score >= targetScore }
+    /**
+     * The one winner rule: the highest score takes it, and a tie goes to the side added first.
+     * There used to be a second rule here (first side to reach the target), which nothing used
+     * and which disagreed with this one whenever someone jumped past the target.
+     */
+    fun winnerIndex(): Int {
+        if (sides.isEmpty()) return -1
+        var best = 0
+        sides.forEachIndexed { index, side ->
+            if (side.score > sides[best].score) best = index
+        }
+        return best
+    }
 
     /** The side that actually won, used by the victory popup and the share card. */
-    fun winner(): Side? = sides.maxByOrNull { it.score }
+    fun winner(): Side? = sides.getOrNull(winnerIndex())
 
     /** Everyone except the winner, in the order they were added. */
     fun others(winnerIndex: Int): List<Side> =
@@ -364,6 +398,7 @@ class GameViewModel(private val state: SavedStateHandle) : ViewModel() {
         state[KEY_DRAFT_COUNT] = draftCount
         state[KEY_DRAFT_MODE] = draftMode.name
         state[KEY_DRAFT_TARGET] = draftTarget
+        state[KEY_DRAFT_TARGET_TEXT] = draftTargetText
         state[KEY_EDITING] = editingSide
     }
 
@@ -379,7 +414,8 @@ class GameViewModel(private val state: SavedStateHandle) : ViewModel() {
         draftCount = state.get<Int>(KEY_DRAFT_COUNT) ?: 2
         draftMode = runCatching { GameMode.valueOf(state.get<String>(KEY_DRAFT_MODE) ?: "") }
             .getOrDefault(GameMode.Solo)
-        draftTarget = state.get<Int>(KEY_DRAFT_TARGET) ?: 100
+        draftTarget = state.get<Int>(KEY_DRAFT_TARGET) ?: DEFAULT_TARGET
+        draftTargetText = state.get<String>(KEY_DRAFT_TARGET_TEXT) ?: draftTarget.toString()
         editingSide = state.get<Int>(KEY_EDITING)
 
         val names = state.get<ArrayList<String>>(KEY_NAMES) ?: return
@@ -399,12 +435,16 @@ class GameViewModel(private val state: SavedStateHandle) : ViewModel() {
         var roundCursor = 0
         var memberCursor = 0
         names.forEachIndexed { index, name ->
-            val side = Side(name = name)
+            // The members have to be rebuilt before the side is made: the old code did
+            // `side.members + name` on a data class whose list is a val, so the copy was thrown
+            // away and every member name was lost on restore while the test (scores only) passed.
+            val restoredMembers = ArrayList<String>()
             val memberCount = memberCounts.getOrElse(index) { 0 }
             repeat(memberCount) {
-                if (memberCursor < members.size) side.members + members[memberCursor]
+                if (memberCursor < members.size) restoredMembers.add(members[memberCursor])
                 memberCursor += 1
             }
+            val side = Side(name = name, members = restoredMembers)
             val roundCount = roundCounts.getOrElse(index) { 0 }
             repeat(roundCount) {
                 if (roundCursor < rounds.size) side.rounds.add(rounds[roundCursor])
@@ -417,6 +457,8 @@ class GameViewModel(private val state: SavedStateHandle) : ViewModel() {
     private companion object {
         const val MIN_TARGET = 1
         const val MAX_TARGET = 9999
+        const val MAX_TARGET_DIGITS = 4
+        const val DEFAULT_TARGET = 100
         const val MIN_ROUND = -9999
         const val MAX_ROUND = 9999
         const val KEY_NAMES = "dabsh_names"
@@ -433,6 +475,7 @@ class GameViewModel(private val state: SavedStateHandle) : ViewModel() {
         const val KEY_DRAFT_COUNT = "dabsh_draft_count"
         const val KEY_DRAFT_MODE = "dabsh_draft_mode"
         const val KEY_DRAFT_TARGET = "dabsh_draft_target"
+        const val KEY_DRAFT_TARGET_TEXT = "dabsh_draft_target_text"
         const val KEY_EDITING = "dabsh_editing"
         const val MAX_NAME_LENGTH = 24
     }

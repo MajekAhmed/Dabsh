@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -96,7 +97,8 @@ class NavigationInsetsTest {
         awaitTag("players-3")
         rule.onNodeWithTag("players-3").performClick()
         rule.onNodeWithTag("names-next").performClick()
-        awaitTag("target-100")
+        awaitTag("target-field")
+        rule.onNodeWithTag("target-field").performTextReplacement("100")
         rule.onNodeWithTag("start").performClick()
         awaitTag("player-2")
     }

@@ -183,3 +183,22 @@ fun shareCard(context: Context, data: ShareCardData, height: Int = ShareCard.HEI
     }
     context.startActivity(Intent.createChooser(intent, "شارك كارت الفوز"))
 }
+
+/**
+ * The result as one line of text, for the places a picture is the wrong shape: a group chat that
+ * is already a wall of photos, or someone on a slow connection.
+ */
+fun shareResultText(context: Context, data: ShareCardData) {
+    val line = buildString {
+        append("${data.winnerName} كسب ${data.winnerScore}")
+        if (data.opponentName.isNotBlank()) {
+            append(" مقابل ${data.opponentName} ${data.opponentScore}")
+        }
+        append(" — دبش")
+    }
+    val intent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_TEXT, line)
+    }
+    context.startActivity(Intent.createChooser(intent, "شارك النتيجة"))
+}

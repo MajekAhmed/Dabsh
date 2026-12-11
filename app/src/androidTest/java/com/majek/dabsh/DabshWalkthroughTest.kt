@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
@@ -127,8 +128,7 @@ class DabshWalkthroughTest {
             rule.onNodeWithTag("name-$i").performTextInput(name)
         }
         rule.onNodeWithTag("names-next").performClick()
-        awaitTag("target-$target")
-        rule.onNodeWithTag("target-$target").performClick()
+        typeTarget(target)
         rule.onNodeWithTag("start").performClick()
         awaitTag("player-0")
     }
@@ -140,10 +140,16 @@ class DabshWalkthroughTest {
         rule.onNodeWithTag("team-0").performTextInput(first)
         rule.onNodeWithTag("team-1").performTextInput(second)
         rule.onNodeWithTag("teams-next").performClick()
-        awaitTag("target-$target")
-        rule.onNodeWithTag("target-$target").performClick()
+        typeTarget(target)
         rule.onNodeWithTag("start").performClick()
         awaitTag("player-0")
+    }
+
+    /** The target is typed now, not picked from a ladder. */
+    private fun typeTarget(target: Int) {
+        awaitTag("target-field")
+        rule.onNodeWithTag("target-field").performTextReplacement(target.toString())
+        settle(200)
     }
 
     /** Opens the points popup for a side and types a number on its keypad. */
@@ -196,8 +202,7 @@ class DabshWalkthroughTest {
 
         step("target") {
             rule.onNodeWithTag("names-next").performClick()
-            awaitTag("target-50")
-            rule.onNodeWithTag("target-50").performClick()
+            typeTarget(50)
             settle(300)
         }
 
@@ -291,7 +296,7 @@ class DabshWalkthroughTest {
 
         step("teams-target") {
             rule.onNodeWithTag("teams-next").performClick()
-            awaitTag("target-100")
+            typeTarget(100)
             settle(300)
         }
 

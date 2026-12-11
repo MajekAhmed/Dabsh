@@ -16,6 +16,42 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 
 /**
+ * The size that makes [text] fit [maxWidthPx] without going under [minScale] of the style size.
+ *
+ * Shared by the auto-shrinking name and the target field, so "it fits" means one thing in the
+ * app: the text is measured against the space it is given, and it is measured for the current
+ * font scale, which is what a fixed sp size could not do.
+ */
+@Composable
+fun fittedTextSize(
+    text: String,
+    style: TextStyle,
+    maxWidthPx: Int,
+    minScale: Float = 0.6f
+): TextUnit {
+    val measurer = rememberTextMeasurer()
+    return remember(text, style, maxWidthPx, minScale) {
+        val start = style.fontSize
+        if (maxWidthPx <= 0 || text.isEmpty() || !start.isSp) {
+            start
+        } else {
+            var size: TextUnit = start
+            val floor = (start.value * minScale).sp
+            while (size > floor) {
+                val result = measurer.measure(
+                    AnnotatedString(text),
+                    style.copy(fontSize = size),
+                    maxLines = 1
+                )
+                if (result.size.width <= maxWidthPx) break
+                size = (size.value * 0.94f).sp
+            }
+            size
+        }
+    }
+}
+
+/**
  * A name that shrinks to fit instead of being cut.
  *
  * The design rule: a name is never truncated while it can still be read. It starts at the size
@@ -28,35 +64,18 @@ fun AutoSizeText(
     text: String,
     style: TextStyle,
     modifier: Modifier = Modifier,
-    minScale: Float = 0.6f
+    minScale: Float = 0.6f,
+    align: TextAlign = TextAlign.Center
 ) {
-    val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
 
     BoxWithConstraints(modifier) {
         val widthPx = with(density) { maxWidth.toPx() }.toInt()
-        val fitted = remember(text, style, widthPx) {
-            if (widthPx <= 0 || text.isEmpty()) {
-                style.fontSize
-            } else {
-                var size: TextUnit = style.fontSize
-                val floor = (style.fontSize.value * minScale).sp
-                while (size > floor) {
-                    val result = measurer.measure(
-                        AnnotatedString(text),
-                        style.copy(fontSize = size),
-                        maxLines = 1
-                    )
-                    if (result.size.width <= widthPx) break
-                    size = (size.value * 0.94f).sp
-                }
-                size
-            }
-        }
+        val fitted = fittedTextSize(text = text, style = style, maxWidthPx = widthPx, minScale = minScale)
         BasicText(
             text = text,
             modifier = Modifier.fillMaxWidth(),
-            style = style.copy(fontSize = fitted, textAlign = TextAlign.Center),
+            style = style.copy(fontSize = fitted, textAlign = align),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )

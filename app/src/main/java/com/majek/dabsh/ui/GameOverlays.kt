@@ -70,6 +70,7 @@ import com.majek.dabsh.ui.theme.White
 import com.majek.dabsh.utils.ShareCard
 import com.majek.dabsh.utils.ShareCardData
 import com.majek.dabsh.utils.shareCard
+import com.majek.dabsh.utils.shareResultText
 import com.majek.dabsh.viewmodel.GamePhase
 import com.majek.dabsh.viewmodel.GameViewModel
 import kotlinx.coroutines.delay
@@ -540,7 +541,7 @@ private fun VictoryHost(vm: GameViewModel, onNewRound: () -> Unit) {
 
     LaunchedEffect(vm.phase) {
         if (vm.phase == GamePhase.Finished) {
-            winnerIndex = vm.sides.indexOfFirst { it == vm.winner() }.coerceAtLeast(0)
+            winnerIndex = vm.winnerIndex().coerceAtLeast(0)
             visible = true
         } else {
             visible = false
@@ -577,9 +578,12 @@ private fun VictoryPopup(vm: GameViewModel, winner: Side, winnerIndex: Int, onNe
             modifier = Modifier
                 .align(Alignment.Center)
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = 24.dp, vertical = 24.dp)
                 .clip(RoundedCornerShape(28.dp))
                 .background(slot.surface)
+                // A small screen with a large font used to push the last button off the card;
+                // the popup scrolls instead of cutting anything.
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -649,25 +653,65 @@ private fun VictoryPopup(vm: GameViewModel, winner: Side, winnerIndex: Int, onNe
                 )
             }
             Spacer(Modifier.height(10.dp))
+            Row(Modifier.fillMaxWidth()) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(52.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .border(1.dp, slot.onSurface.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
+                        .clickable {
+                            vm.newRound()
+                            onNewRound()
+                        }
+                        .testTag("new-round"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "جولة جديدة",
+                        fontFamily = Cairo,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp,
+                        color = slot.onSurface
+                    )
+                }
+                Spacer(Modifier.width(10.dp))
+                // Same names, scores back to zero: the group does not retype four names.
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(52.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(slot.onSurface.copy(alpha = 0.12f))
+                        .clickable { vm.rematch() }
+                        .testTag("rematch"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "نفس اللاعبين",
+                        fontFamily = Cairo,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp,
+                        color = slot.onSurface
+                    )
+                }
+            }
+            Spacer(Modifier.height(10.dp))
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .border(1.dp, slot.onSurface.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
-                    .clickable {
-                        vm.newRound()
-                        onNewRound()
-                    }
-                    .testTag("new-round"),
+                    .height(44.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable { shareResultText(context, cardData) }
+                    .testTag("share-text"),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "جولة جديدة",
+                    text = "شارك كنص",
                     fontFamily = Cairo,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = slot.onSurface
+                    fontSize = 14.sp,
+                    color = slot.onSurface.copy(alpha = 0.85f)
                 )
             }
         }
