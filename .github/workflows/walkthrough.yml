@@ -62,7 +62,7 @@ jobs:
           profile: pixel_5
           disable-animations: false
           emulator-boot-timeout: 1200
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 4096 -cores 4 -camera-back none -camera-front none
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 3072 -cores 2 -camera-back none -camera-front none
           script: |
             set -euo pipefail
             adb shell settings put system accelerometer_rotation 0 || true

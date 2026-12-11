@@ -52,7 +52,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-boot-timeout: 1500
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 4096 -cores 4 -camera-back none -camera-front none
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 3072 -cores 2 -camera-back none -camera-front none
           script: |
             set -uo pipefail
             adb shell settings put global hide_error_dialogs 1 || true

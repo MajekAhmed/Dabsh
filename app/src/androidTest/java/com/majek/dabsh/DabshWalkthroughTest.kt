@@ -36,7 +36,7 @@ class DabshWalkthroughTest {
     private val failures = mutableListOf<String>()
     private var index = 0
 
-    private fun settle(ms: Long = 450) {
+    private fun settle(ms: Long = 700) {
         runCatching { Thread.sleep(ms) }
         runCatching { rule.waitForIdle() }
         runCatching { Thread.sleep(150) }
@@ -88,13 +88,13 @@ class DabshWalkthroughTest {
         }
     }
 
-    private fun awaitTag(tag: String, timeoutMs: Long = 8_000) {
+    private fun awaitTag(tag: String, timeoutMs: Long = 20_000) {
         rule.waitUntil(timeoutMs) {
             rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
         }
     }
 
-    private fun awaitText(text: String, timeoutMs: Long = 8_000) {
+    private fun awaitText(text: String, timeoutMs: Long = 20_000) {
         rule.waitUntil(timeoutMs) {
             rule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
         }
@@ -154,7 +154,10 @@ class DabshWalkthroughTest {
         }
 
         step("leader-tag") {
-            val leaders = rule.onAllNodesWithTag("leader-tag").fetchSemanticsNodes().size
+            // The player card is clickable, so it merges its children: a tag on the leader
+            // label is only visible in the unmerged tree.
+            val leaders = rule.onAllNodesWithTag("leader-tag", useUnmergedTree = true)
+                .fetchSemanticsNodes().size
             if (leaders != 1) fail("leader-tag", "عدد علامات المتصدر $leaders بدل 1")
         }
 

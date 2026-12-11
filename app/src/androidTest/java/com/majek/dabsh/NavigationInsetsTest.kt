@@ -71,7 +71,7 @@ class NavigationInsetsTest {
     fun a_homeBottomControlIsTappable() {
         shot("home-top-${navMode().hashCode()}")
         rule.onNodeWithTag("privacy-link").performScrollTo().performClick()
-        rule.waitUntil(8_000) {
+        rule.waitUntil(20_000) {
             rule.onAllNodesWithTag("privacy-screen").fetchSemanticsNodes().isNotEmpty()
         }
         shot("home-bottom-privacy-tapped")
@@ -80,7 +80,7 @@ class NavigationInsetsTest {
     @Test
     fun b_privacyScreenIsFullyReadable() {
         rule.onNodeWithTag("privacy-link").performScrollTo().performClick()
-        rule.waitUntil(8_000) {
+        rule.waitUntil(20_000) {
             rule.onAllNodesWithTag("privacy-screen").fetchSemanticsNodes().isNotEmpty()
         }
         shot("privacy-top")
@@ -92,7 +92,7 @@ class NavigationInsetsTest {
     fun c_gameBottomButtonsAreTappable() {
         rule.onNodeWithTag("players-3").performScrollTo().performClick()
         rule.onNodeWithTag("start").performScrollTo().performClick()
-        rule.waitUntil(8_000) {
+        rule.waitUntil(20_000) {
             rule.onAllNodesWithTag("player-2").fetchSemanticsNodes().isNotEmpty()
         }
         shot("game-top")
