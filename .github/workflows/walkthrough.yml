@@ -70,11 +70,17 @@ jobs:
             # and it landed on top of every screenshot. This hides system error dialogs so
             # the pictures show the app and not the emulator.
             adb shell settings put global hide_error_dialogs 1 || true
-            ./gradlew connectedDebugAndroidTest --no-daemon || true
+            # A green workflow must mean green tests: the shots are pulled whatever happens,
+            # and the job then fails if the tests failed.
+            set +e
+            ./gradlew connectedDebugAndroidTest --no-daemon
+            test_status=$?
+            set -e
             mkdir -p shots
             adb pull /sdcard/Download/dabsh-shots shots/ || true
             adb exec-out screencap -p > shots/last-screen.png || true
             ls -l shots | head -50
+            exit $test_status
 
       - name: رفع الصور
         uses: actions/upload-artifact@v4
