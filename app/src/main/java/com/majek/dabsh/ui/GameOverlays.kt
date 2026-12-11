@@ -432,6 +432,7 @@ private fun HistoryHost(vm: GameViewModel) {
                                         .clip(RoundedCornerShape(8.dp))
                                         .clickable {
                                             vm.removeRound(index, round)
+                                            vm.closeHistory()
                                         }
                                         .testTag("delete-round-$round")
                                         .padding(horizontal = 10.dp, vertical = 8.dp),
@@ -475,9 +476,9 @@ private fun UndoHost(vm: GameViewModel) {
     var visible by remember { mutableStateOf(false) }
     var label by remember { mutableStateOf("") }
 
-    LaunchedEffect(vm.lastAction) {
+    LaunchedEffect(vm.lastAction, vm.phase) {
         val action = vm.lastAction
-        if (action == null) {
+        if (action == null || vm.phase == GamePhase.Finished) {
             visible = false
         } else {
             label = when (action) {
@@ -692,7 +693,7 @@ private fun VictoryPopup(vm: GameViewModel, winner: Side, winnerIndex: Int, onNe
                     Text(
                         text = "كارت المشاركة",
                         modifier = Modifier.fillMaxWidth(),
-                        textAlign = TextAlign.End,
+                        textAlign = TextAlign.Right,
                         fontFamily = Cairo,
                         fontWeight = FontWeight.Black,
                         fontSize = 20.sp,

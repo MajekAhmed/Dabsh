@@ -414,6 +414,32 @@ class DabshWalkthroughTest {
         assertEquals("خطوات فشلت: $failures", emptyList<String>(), failures)
     }
 
+    /**
+     * The share card is drawn, not composed, so it can be checked on its own: both sizes are
+     * rendered and written out as pictures, which is the only way to see what gets shared.
+     */
+    @Test
+    fun h_shareCardRenders() {
+        step("share-card-rendered") {
+            val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+            listOf(1350 to "4x5", 1080 to "1x1").forEach { (height, name) ->
+                val bitmap = com.majek.dabsh.utils.ShareCard.render(
+                    ctx,
+                    com.majek.dabsh.utils.ShareCardData("الفهود", 100, "النسور", 72),
+                    height
+                )
+                val out = ByteArrayOutputStream()
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+                publish("share-card-$name.png", out.toByteArray())
+                if (bitmap.width != 1080 || bitmap.height != height) {
+                    fail("share-card-$name", "المقاس ${bitmap.width}x${bitmap.height} بدل 1080x$height")
+                }
+            }
+        }
+
+        assertEquals("خطوات فشلت: $failures", emptyList<String>(), failures)
+    }
+
     private fun shell(command: String) {
         runCatching {
             val fd = InstrumentationRegistry.getInstrumentation().uiAutomation
