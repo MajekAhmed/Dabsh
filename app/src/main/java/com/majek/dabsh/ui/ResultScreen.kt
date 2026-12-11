@@ -209,5 +209,7 @@ fun ResultScreen(navController: NavController, viewModel: GameViewModel) {
                 color = colors.onSurface
             )
         }
+
+        BannerSlot()
     }
 }

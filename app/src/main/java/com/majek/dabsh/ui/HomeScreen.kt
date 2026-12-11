@@ -200,5 +200,9 @@ fun HomeScreen(navController: NavController, viewModel: GameViewModel) {
                 color = colors.onSurfaceVariant
             )
         }
+
+        // Reserved for the future banner: at the bottom, never over content, and it only takes
+        // space when a banner is actually there.
+        BannerSlot()
     }
 }
