@@ -127,6 +127,7 @@ class DabshWalkthroughTest {
         names.forEachIndexed { i, name ->
             rule.onNodeWithTag("name-$i").performTextInput(name)
         }
+        closeKeyboard()
         rule.onNodeWithTag("names-next").performClick()
         typeTarget(target)
         rule.onNodeWithTag("start").performClick()
@@ -139,10 +140,21 @@ class DabshWalkthroughTest {
         awaitTag("team-0")
         rule.onNodeWithTag("team-0").performTextInput(first)
         rule.onNodeWithTag("team-1").performTextInput(second)
+        closeKeyboard()
         rule.onNodeWithTag("teams-next").performClick()
         typeTarget(target)
         rule.onNodeWithTag("start").performClick()
         awaitTag("player-0")
+    }
+
+    /** The IME covers the next button on a short screen, so it is closed before tapping it. */
+    private fun closeKeyboard() {
+        runCatching {
+            androidx.test.uiautomator.UiDevice
+                .getInstance(InstrumentationRegistry.getInstrumentation())
+                .pressBack()
+        }
+        settle(500)
     }
 
     /** The target is typed now, not picked from a ladder. */
@@ -204,6 +216,7 @@ class DabshWalkthroughTest {
             rule.onNodeWithTag("players-2").performClick()
             rule.onNodeWithTag("name-0").performTextInput("أحمد")
             rule.onNodeWithTag("name-1").performTextInput("محمود")
+            closeKeyboard()
             settle(300)
         }
 
@@ -298,7 +311,7 @@ class DabshWalkthroughTest {
             awaitTag("team-0")
             rule.onNodeWithTag("team-0").performTextInput("الفهود")
             rule.onNodeWithTag("team-1").performTextInput("النسور")
-            settle(300)
+            closeKeyboard()
         }
 
         step("teams-target") {
