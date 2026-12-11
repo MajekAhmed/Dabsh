@@ -21,8 +21,33 @@ android {
         }
     }
 
+    // The upload key never lives in the repository: the repo is public, and a committed
+    // keystore lets anyone sign an update as him. CI writes it from a secret and points
+    // DABSH_KEYSTORE at it; a local build without those variables produces an unsigned
+    // bundle instead of failing.
+    val keystorePath = System.getenv("DABSH_KEYSTORE")
+    val storePasswordEnv = System.getenv("DABSH_STORE_PASSWORD")
+    val keyAliasEnv = System.getenv("DABSH_KEY_ALIAS") ?: "dabsh-upload"
+    val keyPasswordEnv = System.getenv("DABSH_KEY_PASSWORD") ?: storePasswordEnv
+    val hasSigningKey = keystorePath != null && storePasswordEnv != null &&
+        keyPasswordEnv != null && file(keystorePath).exists()
+
+    signingConfigs {
+        if (hasSigningKey) {
+            create("release") {
+                storeFile = file(keystorePath!!)
+                storePassword = storePasswordEnv
+                keyAlias = keyAliasEnv
+                keyPassword = keyPasswordEnv
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (hasSigningKey) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             // Enables code-related app optimization.
             isMinifyEnabled = true
 

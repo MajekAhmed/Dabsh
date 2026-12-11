@@ -13,3 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Signing material never goes in the repository: this repo is public.
+*.jks
+*.keystore
+keystore.properties
