@@ -21,6 +21,7 @@ import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.LoadAdError
+import com.google.android.gms.ads.MobileAds
 
 /**
  * The one place an ad is allowed to appear: the bottom of the home and result screens.
@@ -57,6 +58,9 @@ fun BannerSlot(modifier: Modifier = Modifier) {
             AndroidView(
                 modifier = Modifier.fillMaxWidth(),
                 factory = { context ->
+                    // The SDK starts here, the first time a banner is actually needed, instead of
+                    // on the main thread during activity start where nobody is waiting for it.
+                    MobileAds.initialize(context) {}
                     AdView(context).apply {
                         adUnitId = AdsConfig.bannerUnitId
                         setAdSize(

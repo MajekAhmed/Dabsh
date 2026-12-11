@@ -88,23 +88,18 @@ android {
 }
 
 dependencies {
+    // appcompat and material stay: the XML theme parents (Theme.Material3.DayNight) come from them.
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
-    implementation(libs.androidx.activity)
-    implementation(libs.androidx.constraintlayout)
 
     // Compose
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.ui)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.navigation.compose)
-    implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.runtime)
     implementation(libs.androidx.animation)
-
-    // DataStore
-    implementation(libs.androidx.datastore.preferences)
 
     // Ads: banners only, and only in the slot at the bottom of home and result.
     implementation(libs.play.services.ads)
@@ -116,5 +111,7 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     // Drives the real UI on the emulator: the walkthrough is evidence, not unit coverage.
     androidTestImplementation("androidx.compose.ui:ui-test-junit4:1.8.3")
+    // Dismisses the emulator's own system dialogs before a screenshot.
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
     debugImplementation("androidx.compose.ui:ui-test-manifest:1.8.3")
 }

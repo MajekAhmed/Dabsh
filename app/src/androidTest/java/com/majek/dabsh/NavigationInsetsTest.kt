@@ -28,7 +28,22 @@ class NavigationInsetsTest {
 
     private var index = 0
 
+    private fun dismissSystemDialog() {
+        runCatching {
+            val device = androidx.test.uiautomator.UiDevice
+                .getInstance(InstrumentationRegistry.getInstrumentation())
+            listOf("Wait", "انتظار").forEach { label ->
+                val button = device.findObject(androidx.test.uiautomator.By.text(label))
+                if (button != null) {
+                    button.click()
+                    Thread.sleep(300)
+                }
+            }
+        }
+    }
+
     private fun shot(name: String) {
+        dismissSystemDialog()
         index += 1
         val base = "%02d-%s".format(index, name)
         runCatching {

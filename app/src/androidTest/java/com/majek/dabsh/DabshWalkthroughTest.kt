@@ -42,9 +42,30 @@ class DabshWalkthroughTest {
         runCatching { Thread.sleep(150) }
     }
 
+    /**
+     * The launcher on a slow software-rendered emulator throws an ANR dialog that lands on top
+     * of the app in every screenshot. It is the emulator, not the app, so it gets dismissed
+     * before the picture instead of being left in the evidence.
+     */
+    private fun dismissSystemDialog() {
+        runCatching {
+            val device = androidx.test.uiautomator.UiDevice
+                .getInstance(InstrumentationRegistry.getInstrumentation())
+            listOf("Wait", "انتظار").forEach { label ->
+                // findObject returns null when the dialog is not there, which is the normal case.
+                val button = device.findObject(androidx.test.uiautomator.By.text(label))
+                if (button != null) {
+                    button.click()
+                    Thread.sleep(300)
+                }
+            }
+        }
+    }
+
     private fun shot(name: String) {
         index += 1
         val base = "%02d-%s".format(index, name)
+        dismissSystemDialog()
         runCatching {
             val bitmap: Bitmap =
                 InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
