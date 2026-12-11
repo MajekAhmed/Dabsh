@@ -12,8 +12,9 @@ android {
         applicationId = "com.majek.dabsh"
         minSdk = 21
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1"
+        // 3 / 1.2: the design-system build. 2 / 1.1 is the one parked for Play.
+        versionCode = 3
+        versionName = "1.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
