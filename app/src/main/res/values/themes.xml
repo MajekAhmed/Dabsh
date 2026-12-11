@@ -1,8 +1,10 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- The window before Compose draws: the design-system ground, never a purple flash. -->
     <style name="Theme.Dabsh" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/purple</item>
-        <item name="colorSecondary">@color/pink</item>
-        <item name="android:statusBarColor">@color/purple</item>
-        <item name="android:navigationBarColor">@color/light_gray</item>
+        <item name="colorPrimary">@color/dabsh_navy</item>
+        <item name="colorSecondary">@color/dabsh_amber</item>
+        <item name="android:windowBackground">@color/dabsh_white</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 </resources>

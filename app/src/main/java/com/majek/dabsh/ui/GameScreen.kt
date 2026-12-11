@@ -1,7 +1,7 @@
 package com.majek.dabsh.ui
 
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,15 +11,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,21 +40,24 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.majek.dabsh.utils.shareScore
 import com.majek.dabsh.viewmodel.GameViewModel
 
 private const val MIN_ROUND = -9999
 private const val MAX_ROUND = 9999
+private val QUICK_POINTS = listOf(5, 10, 15, 20)
 
 @Composable
 fun GameScreen(navController: NavController, viewModel: GameViewModel) {
     val context = LocalContext.current
+    val colors = MaterialTheme.colorScheme
     val players = viewModel.players
     val winner = viewModel.getWinner()
     val leaderIndex = viewModel.leaderIndex()
+    val target = viewModel.targetScore
 
     var showRoundDialog by rememberSaveable { mutableStateOf(false) }
     var selectedPlayerIndex by rememberSaveable { mutableIntStateOf(-1) }
@@ -71,94 +79,116 @@ fun GameScreen(navController: NavController, viewModel: GameViewModel) {
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(
-            text = "🎯 النقاط",
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
-        )
-        Text(
-            text = "الهدف: ${viewModel.targetScore} نقطة",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(text = "النقاط", style = MaterialTheme.typography.headlineMedium)
+            Text(
+                text = "الهدف $target",
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant
+            )
+        }
 
         players.forEachIndexed { index, player ->
             val isLeader = index == leaderIndex
-            Card(
+            val progress = (player.score.toFloat() / target.coerceAtLeast(1)).coerceIn(0f, 1f)
+
+            Surface(
+                onClick = {
+                    selectedPlayerIndex = index
+                    roundText = ""
+                    roundError = null
+                    showRoundDialog = true
+                },
+                shape = MaterialTheme.shapes.large,
+                color = colors.surface,
+                border = BorderStroke(
+                    width = if (isLeader) 2.dp else 1.dp,
+                    color = if (isLeader) colors.secondary else colors.outline
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 6.dp)
-                    .border(
-                        width = 2.dp,
-                        color = if (isLeader) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.outline
-                        },
-                        shape = MaterialTheme.shapes.medium
-                    )
-                    .clickable {
-                        selectedPlayerIndex = index
-                        roundText = ""
-                        roundError = null
-                        showRoundDialog = true
-                    }
-                    .testTag("player-$index"),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    .testTag("player-$index")
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column {
-                        Text(player.name, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                        if (isLeader) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
                             Text(
-                                text = "🔥 المتصدر",
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.testTag("leader-tag")
+                                text = player.name,
+                                style = MaterialTheme.typography.titleLarge
                             )
+                            if (isLeader) {
+                                Text(
+                                    text = "المتصدر",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colors.secondary,
+                                    modifier = Modifier.testTag("leader-tag")
+                                )
+                            }
                         }
+                        Text(
+                            text = "${player.score}",
+                            style = MaterialTheme.typography.displayLarge,
+                            fontWeight = FontWeight.Black
+                        )
                     }
-                    Text("${player.score}", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(12.dp))
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(8.dp),
+                        color = if (isLeader) colors.secondary else colors.primary,
+                        trackColor = colors.surfaceVariant,
+                        strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = if (player.rounds.isEmpty()) {
+                            "لسه مفيش جولات"
+                        } else {
+                            player.rounds.joinToString(" · ")
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.onSurfaceVariant
+                    )
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Text("📊 جدول الجولات", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-        players.forEach { player ->
-            Text(
-                text = if (player.rounds.isEmpty()) {
-                    "${player.name}: —"
-                } else {
-                    "${player.name}: ${player.rounds.joinToString(" + ")} = ${player.score}"
-                },
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(4.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Button(
                 onClick = { viewModel.resetGame() },
-                modifier = Modifier.testTag("reset"),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
+                shape = MaterialTheme.shapes.medium,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = colors.secondary,
+                    contentColor = colors.onSecondary
+                ),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(56.dp)
+                    .testTag("reset")
             ) {
-                Text("إعادة الجولة")
+                Icon(Icons.Rounded.Refresh, contentDescription = null)
+                Text(
+                    text = "  إعادة الجولة",
+                    style = MaterialTheme.typography.labelLarge
+                )
             }
 
             Button(
@@ -168,10 +198,21 @@ fun GameScreen(navController: NavController, viewModel: GameViewModel) {
                     }
                     shareScore(context, text)
                 },
-                modifier = Modifier.testTag("share"),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                shape = MaterialTheme.shapes.medium,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = colors.primary,
+                    contentColor = colors.onPrimary
+                ),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(56.dp)
+                    .testTag("share")
             ) {
-                Text("شارك النتيجة")
+                Icon(Icons.Rounded.Share, contentDescription = null)
+                Text(
+                    text = "  شارك",
+                    style = MaterialTheme.typography.labelLarge
+                )
             }
         }
     }
@@ -179,9 +220,39 @@ fun GameScreen(navController: NavController, viewModel: GameViewModel) {
     if (showRoundDialog && selectedPlayerIndex in players.indices) {
         AlertDialog(
             onDismissRequest = { showRoundDialog = false },
-            title = { Text("إضافة نقاط الجولة") },
+            shape = MaterialTheme.shapes.large,
+            containerColor = colors.surface,
+            title = {
+                Text(
+                    text = players[selectedPlayerIndex].name,
+                    style = MaterialTheme.typography.titleLarge
+                )
+            },
             text = {
-                Column {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        QUICK_POINTS.forEach { points ->
+                            Surface(
+                                onClick = {
+                                    roundText = points.toString()
+                                    roundError = null
+                                },
+                                shape = RoundedCornerShape(999.dp),
+                                color = colors.secondary.copy(alpha = 0.16f),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("quick-$points")
+                            ) {
+                                Text(
+                                    text = "+$points",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = colors.secondary,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(vertical = 10.dp)
+                                )
+                            }
+                        }
+                    }
                     OutlinedTextField(
                         value = roundText,
                         onValueChange = {
@@ -191,10 +262,9 @@ fun GameScreen(navController: NavController, viewModel: GameViewModel) {
                         label = { Text("النقاط") },
                         singleLine = true,
                         isError = roundError != null,
-                        supportingText = {
-                            Text(roundError ?: "صفر مسموح، والسالب تصحيح")
-                        },
+                        supportingText = { Text(roundError ?: "صفر مسموح، والسالب تصحيح") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        shape = MaterialTheme.shapes.medium,
                         modifier = Modifier.testTag("round-input")
                     )
                 }
@@ -213,7 +283,7 @@ fun GameScreen(navController: NavController, viewModel: GameViewModel) {
                     },
                     modifier = Modifier.testTag("round-save")
                 ) {
-                    Text("حفظ")
+                    Text("حفظ", style = MaterialTheme.typography.labelLarge)
                 }
             },
             dismissButton = {

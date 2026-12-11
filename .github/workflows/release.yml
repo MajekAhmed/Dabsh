@@ -60,9 +60,32 @@ jobs:
           keytool -printcert -jarfile "$AAB" | grep -iE "Owner:|SHA256:" | head -4
           sha256sum "$AAB"
 
+      - name: بناء APK موقّع للتجربة على تليفونه
+        env:
+          DABSH_KEYSTORE: ${{ runner.temp }}/dabsh-upload.jks
+          DABSH_STORE_PASSWORD: ${{ secrets.DABSH_STORE_PASSWORD }}
+          DABSH_KEY_ALIAS: ${{ secrets.DABSH_KEY_ALIAS }}
+          DABSH_KEY_PASSWORD: ${{ secrets.DABSH_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: التحقق من توقيع APK
+        run: |
+          set -euo pipefail
+          APK=app/build/outputs/apk/release/app-release.apk
+          ls -l "$APK"
+          keytool -printcert -jarfile "$APK" | grep -iE "Owner:|SHA256:" | head -4
+          sha256sum "$APK"
+
       - name: رفع AAB
         uses: actions/upload-artifact@v4
         with:
           name: dabsh-release-aab
           path: app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+
+      - name: رفع APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dabsh-release-apk
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error

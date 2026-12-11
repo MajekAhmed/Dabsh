@@ -14,4 +14,10 @@
     <color name="primary">#FF7843E6</color>
     <color name="secondary">#FFF72585</color>
 
-</resources>
+    <color name="ic_launcher_background">#13213C</color>
+    <color name="dabsh_white">#FFFFFFFF</color>
+    <color name="dabsh_black">#FF000000</color>
+    <color name="dabsh_navy">#FF13213C</color>
+    <color name="dabsh_amber">#FFFCA311</color>
+    <color name="dabsh_grey">#FFE5E5E5</color>
+    </resources>

@@ -1,7 +1,9 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.Dabsh" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+    <style name="Theme.Dabsh" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/dabsh_navy</item>
+        <item name="colorSecondary">@color/dabsh_amber</item>
+        <item name="android:windowBackground">@color/dabsh_black</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 </resources>

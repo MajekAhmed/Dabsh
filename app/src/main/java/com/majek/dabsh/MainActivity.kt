@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -21,6 +19,7 @@ import com.majek.dabsh.ui.GameScreen
 import com.majek.dabsh.ui.HomeScreen
 import com.majek.dabsh.ui.PrivacyPolicyScreen
 import com.majek.dabsh.ui.ResultScreen
+import com.majek.dabsh.ui.theme.DabshTheme
 import com.majek.dabsh.viewmodel.GameViewModel
 
 class MainActivity : ComponentActivity() {
@@ -37,9 +36,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
-            MaterialTheme(
-                colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
-            ) {
+            DabshTheme(dark = isSystemInDarkTheme()) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
