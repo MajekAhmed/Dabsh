@@ -242,6 +242,11 @@ class DabshWalkthroughTest {
         }
 
         step("history-edit-to-victory") {
+            // Deleting closed the sheet, so it is opened again before correcting a round.
+            rule.onNodeWithTag("player-0").performClick()
+            awaitTag("open-history", 15_000)
+            rule.onNodeWithTag("open-history").performClick()
+            awaitTag("history-sheet", 15_000)
             rule.onNodeWithTag("edit-round-1").performClick()
             awaitTag("round-value", 15_000)
             rule.onNodeWithTag("key-clear").performClick()
