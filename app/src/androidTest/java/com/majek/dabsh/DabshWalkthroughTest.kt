@@ -405,7 +405,7 @@ class DabshWalkthroughTest {
 
         // The policy now says the internet permission exists for the ad strip, which is the
         // sentence Play checks against the manifest.
-        step("privacy-text") { awaitText("إذن واحد فقط: الإنترنت") }
+        step("privacy-text") { awaitText("النسخة التي لا تعرض إعلانات لا تطلب أي إذن") }
 
         step("privacy-back") {
             back()

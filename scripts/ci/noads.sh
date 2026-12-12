@@ -26,6 +26,9 @@ set -e
 echo "===== 5. سجل التطبيق نفسه: أي أثر لمكتبة إعلانات أو موافقة؟ ====="
 # The whole device log is full of other apps' ad and consent noise (GMS, SystemUI, Phenotype),
 # so the proof has to be scoped to this app's own process.
+# Start the app once more so its own process is alive to read the log from.
+adb shell am start -n com.majek.dabsh/.MainActivity >/dev/null 2>&1 || true
+sleep 6
 PID=$(adb shell pidof com.majek.dabsh 2>/dev/null | tr -d '\r' || true)
 if [ -n "$PID" ]; then
   echo "PID التطبيق: $PID"
@@ -43,7 +46,13 @@ if [ -n "$PID" ] && [ "$HITS" != "0" ]; then
 fi
 
 echo "===== 6. الأذونات اللي التطبيق طلبها فعلًا على الجهاز ====="
-adb shell dumpsys package com.majek.dabsh | grep -A10 "requested permissions" | head -14 || true
+PERMS=$(adb shell dumpsys package com.majek.dabsh | grep -A6 "requested permissions" | tail -n +2 | tr -d '\r')
+if [ -z "$(printf '%s' "$PERMS" | tr -d '[:space:]')" ]; then
+  echo "التطبيق مش طالب أي إذن على الإطلاق ✔"
+else
+  printf '%s\n' "$PERMS"
+fi
+echo "ذكر إذن الإنترنت في dumpsys: $(adb shell dumpsys package com.majek.dabsh | grep -c 'android.permission.INTERNET' || true)"
 
 adb pull /sdcard/Download/dabsh-shots-noads shots-noads/ || true
 adb exec-out screencap -p > shots-noads/last-screen.png || true
