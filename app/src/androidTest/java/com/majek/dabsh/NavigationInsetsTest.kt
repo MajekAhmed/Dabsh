@@ -100,9 +100,12 @@ class NavigationInsetsTest {
         awaitTag("target-field")
         rule.onNodeWithTag("target-field").performTextReplacement("100")
         runCatching {
-            androidx.test.uiautomator.UiDevice
+            val device = androidx.test.uiautomator.UiDevice
                 .getInstance(InstrumentationRegistry.getInstrumentation())
-                .pressBack()
+            val shown = device.executeShellCommand(
+                "dumpsys input_method | grep -o 'mInputShown=true' | head -1"
+            )
+            if (shown.isNotBlank()) device.pressBack()
         }
         Thread.sleep(500)
         rule.onNodeWithTag("start").performClick()

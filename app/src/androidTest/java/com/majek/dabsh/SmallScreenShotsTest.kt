@@ -50,10 +50,21 @@ class SmallScreenShotsTest {
         }
     }
 
-    /** The keyboard covers half of a 640dp screen; every shot is taken without it. */
+    /**
+     * Closes the keyboard only when it is actually up.
+     *
+     * A blind `pressBack()` pops the screen when the IME is already down, which is how the first
+     * version of these helpers lost the "التالي" button and failed a run.
+     */
     private fun closeKeyboard() {
-        runCatching { device.pressBack() }
-        settle(700)
+        repeat(2) {
+            val shown = runCatching {
+                device.executeShellCommand("dumpsys input_method | grep -o 'mInputShown=true' | head -1")
+            }.getOrDefault("")
+            if (shown.isBlank()) return
+            runCatching { device.pressBack() }
+            settle(400)
+        }
     }
 
     private fun publish(name: String, bytes: ByteArray) {

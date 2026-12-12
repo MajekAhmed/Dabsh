@@ -149,12 +149,16 @@ class DabshWalkthroughTest {
 
     /** The IME covers the next button on a short screen, so it is closed before tapping it. */
     private fun closeKeyboard() {
-        runCatching {
-            androidx.test.uiautomator.UiDevice
-                .getInstance(InstrumentationRegistry.getInstrumentation())
-                .pressBack()
+        val device = androidx.test.uiautomator.UiDevice
+            .getInstance(InstrumentationRegistry.getInstrumentation())
+        repeat(2) {
+            val shown = runCatching {
+                device.executeShellCommand("dumpsys input_method | grep -o 'mInputShown=true' | head -1")
+            }.getOrDefault("")
+            if (shown.isBlank()) return
+            runCatching { device.pressBack() }
+            settle(400)
         }
-        settle(500)
     }
 
     /** The target is typed now, not picked from a ladder. */
@@ -163,12 +167,7 @@ class DabshWalkthroughTest {
         rule.onNodeWithTag("target-field").performTextReplacement(target.toString())
         settle(400)
         // The keyboard sits over the start button on a short screen.
-        runCatching {
-            androidx.test.uiautomator.UiDevice
-                .getInstance(InstrumentationRegistry.getInstrumentation())
-                .pressBack()
-        }
-        settle(500)
+        closeKeyboard()
     }
 
     /** Opens the points popup for a side and types a number on its keypad. */
