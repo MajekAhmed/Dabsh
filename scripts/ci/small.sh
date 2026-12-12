@@ -16,7 +16,7 @@ adb shell am force-stop com.majek.dabsh || true
 mkdir -p shots-small
 
 set +e
-./gradlew connectedDebugAndroidTest \
+./gradlew connectedWithAdsDebugAndroidTest \
   -Pandroid.testInstrumentationRunnerArguments.class=com.majek.dabsh.SmallScreenShotsTest,com.majek.dabsh.BoardOrientationTest \
   --no-daemon
 status=$?

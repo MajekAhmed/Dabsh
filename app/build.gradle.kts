@@ -4,12 +4,6 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// The ad SDK is a build-time choice, not a runtime flag: `-PdabshAds=false` compiles the app
-// without the ads source set, without the Google Mobile Ads and consent dependencies, and
-// without their manifest entries, so there is nothing to initialise and no permission to ask
-// for. The default keeps the current build unchanged.
-val withAds: Boolean = (findProperty("dabshAds") as String?)?.toBoolean() ?: true
-
 android {
     namespace = "com.majek.dabsh"
     compileSdk = 36
@@ -18,8 +12,8 @@ android {
         applicationId = "com.majek.dabsh"
         minSdk = 21
         targetSdk = 36
-        // 7 / 1.5: the ads-off build. `-PdabshAds=false` removes the ad SDK, its consent SDK
-        // and their manifest entries entirely; the default build keeps the test banner.
+        // 7 / 1.5: the ads-off flavor. `noAds` carries no ad SDK, no consent SDK, no INTERNET
+        // permission and no AdMob app id; `withAds` keeps the test banner.
         versionCode = 7
         versionName = "1.5"
 
@@ -27,6 +21,16 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+    }
+
+    // Two flavors, one difference: whether the app carries an ad SDK at all.
+    // `withAds` has Google Mobile Ads, the UMP consent SDK, the INTERNET permission and the
+    // AdMob app id (src/withAds/AndroidManifest.xml). `noAds` has none of it: no dependency, no
+    // permission, no manifest entry, and com.majek.dabsh.ui.AdsHost from src/noAds does nothing.
+    flavorDimensions += "ads"
+    productFlavors {
+        create("withAds") { dimension = "ads" }
+        create("noAds") { dimension = "ads" }
     }
 
     // The upload key never lives in the repository: the repo is public, and a committed
@@ -79,13 +83,6 @@ android {
         }
     }
 
-    sourceSets {
-        getByName("main") {
-            // Exactly one of these defines com.majek.dabsh.ui.AdsHost.
-            java.srcDir(if (withAds) "src/ads/java" else "src/noads/java")
-        }
-    }
-
     buildFeatures {
         compose = true
     }
@@ -115,13 +112,11 @@ dependencies {
     implementation(libs.androidx.runtime)
     implementation(libs.androidx.animation)
 
-    // Ads: banners only, and only in the slot at the bottom of home and result. Absent from the
-    // ads-off build, where the code that would use them is not compiled either.
-    if (withAds) {
-        implementation(libs.play.services.ads)
-        // Google's consent SDK: the EEA/UK form AdMob requires before a personalized ad.
-        implementation(libs.user.messaging.platform)
-    }
+    // Ads: banners only, and only in the slot at the bottom of home and result. The noAds
+    // flavor does not have these on its classpath at all.
+    "withAdsImplementation"(libs.play.services.ads)
+    // Google's consent SDK: the EEA/UK form AdMob requires before a personalized ad.
+    "withAdsImplementation"(libs.user.messaging.platform)
     implementation(libs.androidx.foundation)
 
     // Testing

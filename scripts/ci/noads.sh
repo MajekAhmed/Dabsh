@@ -6,11 +6,11 @@
 # asserts there is no banner node on any screen. The logcat is kept as a third witness.
 set -uo pipefail
 
-GRADLE_ARGS="-PdabshAds=false --no-daemon"
+GRADLE_ARGS="--no-daemon"
 
-./gradlew assembleDebug assembleDebugAndroidTest $GRADLE_ARGS || exit 1
+./gradlew assembleNoAdsDebug assembleNoAdsDebugAndroidTest $GRADLE_ARGS || exit 1
 
-bash scripts/ci/noads-apk-check.sh app/build/outputs/apk/debug/app-debug.apk || exit 1
+bash scripts/ci/noads-apk-check.sh app/build/outputs/apk/noAds/debug/app-noAds-debug.apk || exit 1
 
 adb shell settings put global hide_error_dialogs 1 || true
 adb logcat -c || true
@@ -18,7 +18,7 @@ mkdir -p shots-noads
 
 echo "===== 4. التشغيل على المحاكي ====="
 set +e
-./gradlew connectedDebugAndroidTest $GRADLE_ARGS \
+./gradlew connectedNoAdsDebugAndroidTest $GRADLE_ARGS \
   -Pandroid.testInstrumentationRunnerArguments.class=com.majek.dabsh.AdsOffTest
 status=$?
 set -e

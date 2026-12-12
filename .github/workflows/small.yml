@@ -40,7 +40,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v3
       - run: chmod +x gradlew
-      - run: ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon
+      - run: ./gradlew assembleWithAdsDebug assembleWithAdsDebugAndroidTest --no-daemon
 
       - name: تمكين KVM
         run: |

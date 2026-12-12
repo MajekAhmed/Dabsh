@@ -43,10 +43,10 @@ jobs:
       - run: chmod +x gradlew
 
       - name: اختبارات الوحدة
-        run: ./gradlew testDebugUnitTest --no-daemon
+        run: ./gradlew testWithAdsDebugUnitTest --no-daemon
 
       - name: بناء التطبيق وملف الاختبارات
-        run: ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon
+        run: ./gradlew assembleWithAdsDebug assembleWithAdsDebugAndroidTest --no-daemon
 
       - name: تمكين KVM
         run: |

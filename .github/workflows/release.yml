@@ -50,12 +50,12 @@ jobs:
           DABSH_STORE_PASSWORD: ${{ secrets.DABSH_STORE_PASSWORD }}
           DABSH_KEY_ALIAS: ${{ secrets.DABSH_KEY_ALIAS }}
           DABSH_KEY_PASSWORD: ${{ secrets.DABSH_KEY_PASSWORD }}
-        run: ./gradlew bundleRelease --no-daemon
+        run: ./gradlew bundleWithAdsRelease --no-daemon
 
       - name: التحقق من التوقيع
         run: |
           set -euo pipefail
-          AAB=app/build/outputs/bundle/release/app-release.aab
+          AAB=app/build/outputs/bundle/withAdsRelease/app-withAds-release.aab
           ls -l "$AAB"
           keytool -printcert -jarfile "$AAB" | grep -iE "Owner:|SHA256:" | head -4
           sha256sum "$AAB"
@@ -66,12 +66,12 @@ jobs:
           DABSH_STORE_PASSWORD: ${{ secrets.DABSH_STORE_PASSWORD }}
           DABSH_KEY_ALIAS: ${{ secrets.DABSH_KEY_ALIAS }}
           DABSH_KEY_PASSWORD: ${{ secrets.DABSH_KEY_PASSWORD }}
-        run: ./gradlew assembleRelease --no-daemon
+        run: ./gradlew assembleWithAdsRelease --no-daemon
 
       - name: التحقق من رقم النسخة داخل الملف المبني
         run: |
           set -euo pipefail
-          APK=app/build/outputs/apk/release/app-release.apk
+          APK=app/build/outputs/apk/withAds/release/app-withAds-release.apk
           AAPT2="$(ls "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/build-tools/*/aapt2 | sort -V | tail -1)"
           BADGING="$("$AAPT2" dump badging "$APK" | head -1)"
           echo "$BADGING"
@@ -92,7 +92,7 @@ jobs:
       - name: التحقق من توقيع APK
         run: |
           set -euo pipefail
-          APK=app/build/outputs/apk/release/app-release.apk
+          APK=app/build/outputs/apk/withAds/release/app-withAds-release.apk
           ls -l "$APK"
           keytool -printcert -jarfile "$APK" | grep -iE "Owner:|SHA256:" | head -4
           sha256sum "$APK"
@@ -101,12 +101,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: dabsh-release-aab
-          path: app/build/outputs/bundle/release/app-release.aab
+          path: app/build/outputs/bundle/withAdsRelease/app-withAds-release.aab
           if-no-files-found: error
 
       - name: رفع APK
         uses: actions/upload-artifact@v4
         with:
           name: dabsh-release-apk
-          path: app/build/outputs/apk/release/app-release.apk
+          path: app/build/outputs/apk/withAds/release/app-withAds-release.apk
           if-no-files-found: error

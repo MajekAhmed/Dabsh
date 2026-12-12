@@ -44,10 +44,10 @@ jobs:
       - run: chmod +x gradlew
 
       - name: اختبارات الوحدة
-        run: ./gradlew testDebugUnitTest -PdabshAds=false --no-daemon
+        run: ./gradlew testNoAdsDebugUnitTest --no-daemon
 
       - name: بناء النسخة من غير إعلانات
-        run: ./gradlew assembleDebug assembleDebugAndroidTest -PdabshAds=false --no-daemon
+        run: ./gradlew assembleNoAdsDebug assembleNoAdsDebugAndroidTest --no-daemon
 
       - name: فحص الأبك قبل التشغيل
         run: bash scripts/ci/noads-apk-check.sh

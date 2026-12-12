@@ -2,9 +2,8 @@
 <!--
   Everything the ad SDK needs lives in this file, and only this file.
 
-  The ads-off build compiles the `src/noads` source set instead, so this manifest is never
-  merged into it: no INTERNET permission, no AdMob app id, nothing for Play's data-safety
-  review to find.
+  It belongs to the `withAds` flavor, so the `noAds` build never merges it: no INTERNET
+  permission, no AdMob app id, nothing for Play's data-safety review to find.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 

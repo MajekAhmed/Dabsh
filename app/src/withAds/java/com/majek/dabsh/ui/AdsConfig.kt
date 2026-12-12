@@ -14,6 +14,7 @@ package com.majek.dabsh.ui
 object AdsConfig {
     const val USE_REAL_UNITS = false
 
+
     private const val TEST_BANNER_UNIT = "ca-app-pub-3940256099942544/9214589741"
     private const val REAL_BANNER_UNIT = "ca-app-pub-7808408145006791/4173280653"
 

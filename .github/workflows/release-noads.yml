@@ -54,12 +54,12 @@ jobs:
           DABSH_STORE_PASSWORD: ${{ secrets.DABSH_STORE_PASSWORD }}
           DABSH_KEY_ALIAS: ${{ secrets.DABSH_KEY_ALIAS }}
           DABSH_KEY_PASSWORD: ${{ secrets.DABSH_KEY_PASSWORD }}
-        run: ./gradlew bundleRelease -PdabshAds=false --no-daemon
+        run: ./gradlew bundleNoAdsRelease --no-daemon
 
       - name: التحقق من التوقيع
         run: |
           set -euo pipefail
-          AAB=app/build/outputs/bundle/release/app-release.aab
+          AAB=app/build/outputs/bundle/noAdsRelease/app-noAds-release.aab
           ls -l "$AAB"
           keytool -printcert -jarfile "$AAB" | grep -iE "Owner:|SHA256:" | head -4
           sha256sum "$AAB"
@@ -70,12 +70,12 @@ jobs:
           DABSH_STORE_PASSWORD: ${{ secrets.DABSH_STORE_PASSWORD }}
           DABSH_KEY_ALIAS: ${{ secrets.DABSH_KEY_ALIAS }}
           DABSH_KEY_PASSWORD: ${{ secrets.DABSH_KEY_PASSWORD }}
-        run: ./gradlew assembleRelease -PdabshAds=false --no-daemon
+        run: ./gradlew assembleNoAdsRelease --no-daemon
 
       - name: التحقق من رقم النسخة داخل الملف المبني
         run: |
           set -euo pipefail
-          APK=app/build/outputs/apk/release/app-release.apk
+          APK=app/build/outputs/apk/noAds/release/app-noAds-release.apk
           AAPT2="$(ls "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/build-tools/*/aapt2 | sort -V | tail -1)"
           BADGING="$("$AAPT2" dump badging "$APK" | head -1)"
           echo "$BADGING"
@@ -96,24 +96,24 @@ jobs:
       - name: التحقق من توقيع APK
         run: |
           set -euo pipefail
-          APK=app/build/outputs/apk/release/app-release.apk
+          APK=app/build/outputs/apk/noAds/release/app-noAds-release.apk
           ls -l "$APK"
           keytool -printcert -jarfile "$APK" | grep -iE "Owner:|SHA256:" | head -4
           sha256sum "$APK"
 
       - name: "فحص الأبك: مفيش إذن إنترنت ولا كود إعلانات"
-        run: bash scripts/ci/noads-apk-check.sh app/build/outputs/apk/release/app-release.apk
+        run: bash scripts/ci/noads-apk-check.sh app/build/outputs/apk/noAds/release/app-noAds-release.apk
 
       - name: رفع AAB
         uses: actions/upload-artifact@v4
         with:
           name: dabsh-noads-aab
-          path: app/build/outputs/bundle/release/app-release.aab
+          path: app/build/outputs/bundle/noAdsRelease/app-noAds-release.aab
           if-no-files-found: error
 
       - name: رفع APK
         uses: actions/upload-artifact@v4
         with:
           name: dabsh-noads-apk
-          path: app/build/outputs/apk/release/app-release.apk
+          path: app/build/outputs/apk/noAds/release/app-noAds-release.apk
           if-no-files-found: error

@@ -11,7 +11,7 @@ adb shell settings put system accelerometer_rotation 0 || true
 mkdir -p shots
 
 set +e
-./gradlew connectedDebugAndroidTest --no-daemon
+./gradlew connectedWithAdsDebugAndroidTest --no-daemon
 status=$?
 set -e
 

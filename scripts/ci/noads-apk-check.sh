@@ -6,7 +6,7 @@
 # between "the flag is false" and "the SDK is not in the app".
 set -euo pipefail
 
-APK="${1:-app/build/outputs/apk/debug/app-debug.apk}"
+APK="${1:-app/build/outputs/apk/noAds/debug/app-noAds-debug.apk}"
 SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
 AAPT2="$(ls "$SDK_ROOT"/build-tools/*/aapt2 | sort -V | tail -1)"
 
