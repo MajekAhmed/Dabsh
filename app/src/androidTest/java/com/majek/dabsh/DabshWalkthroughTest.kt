@@ -147,18 +147,17 @@ class DabshWalkthroughTest {
         awaitTag("player-0")
     }
 
-    /** The IME covers the next button on a short screen, so it is closed before tapping it. */
+    /**
+     * Hides the keyboard without pressing back.
+     *
+     * A back press pops the screen when the IME is already down, and the input-method flag that
+     * was supposed to tell us stayed true for a moment after the keyboard closed, so the second
+     * press lost the "التالي" button. Hiding it through the input method has no navigation side
+     * effect at all.
+     */
     private fun closeKeyboard() {
-        val device = androidx.test.uiautomator.UiDevice
-            .getInstance(InstrumentationRegistry.getInstrumentation())
-        repeat(2) {
-            val shown = runCatching {
-                device.executeShellCommand("dumpsys input_method | grep -o 'mInputShown=true' | head -1")
-            }.getOrDefault("")
-            if (shown.isBlank()) return
-            runCatching { device.pressBack() }
-            settle(400)
-        }
+        runCatching { androidx.test.espresso.Espresso.closeSoftKeyboard() }
+        settle(400)
     }
 
     /** The target is typed now, not picked from a ladder. */

@@ -99,14 +99,7 @@ class NavigationInsetsTest {
         rule.onNodeWithTag("names-next").performClick()
         awaitTag("target-field")
         rule.onNodeWithTag("target-field").performTextReplacement("100")
-        runCatching {
-            val device = androidx.test.uiautomator.UiDevice
-                .getInstance(InstrumentationRegistry.getInstrumentation())
-            val shown = device.executeShellCommand(
-                "dumpsys input_method | grep -o 'mInputShown=true' | head -1"
-            )
-            if (shown.isNotBlank()) device.pressBack()
-        }
+        runCatching { androidx.test.espresso.Espresso.closeSoftKeyboard() }
         Thread.sleep(500)
         rule.onNodeWithTag("start").performClick()
         awaitTag("player-2")

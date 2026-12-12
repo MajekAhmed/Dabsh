@@ -87,20 +87,16 @@ class AdsOffTest {
     }
 
     /**
-     * Closes the keyboard only when it is actually up.
+     * Hides the keyboard without pressing back.
      *
-     * A blind `pressBack()` pops the screen when the IME is already down, which is how the first
-     * version of these helpers lost the "التالي" button and failed a run.
+     * A back press pops the screen when the IME is already down, and the input-method flag that
+     * was supposed to tell us stayed true for a moment after the keyboard closed, so the second
+     * press lost the "التالي" button. Hiding it through the input method has no navigation side
+     * effect at all.
      */
     private fun closeKeyboard() {
-        repeat(2) {
-            val shown = runCatching {
-                device.executeShellCommand("dumpsys input_method | grep -o 'mInputShown=true' | head -1")
-            }.getOrDefault("")
-            if (shown.isBlank()) return
-            runCatching { device.pressBack() }
-            settle(400)
-        }
+        runCatching { androidx.test.espresso.Espresso.closeSoftKeyboard() }
+        settle(400)
     }
 
     @Test
