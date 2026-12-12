@@ -2,10 +2,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- The ads SDK needs the network. This is the only reason the app asks for it: the
-         score counter itself still works with no connection. -->
-    <uses-permission android:name="android.permission.INTERNET" />
-
     <application
         android:allowBackup="false"
         android:enableOnBackInvokedCallback="true"
@@ -15,10 +11,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Dabsh">
 
-        <!-- Google Mobile Ads: the app id, not the unit id. -->
-        <meta-data
-            android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-7808408145006791~7841062928" />
         <!-- The share card is a generated file in the app's cache; this is the only
              thing the provider exposes, and only to the app the user picks. -->
         <provider

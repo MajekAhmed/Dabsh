@@ -4,7 +4,6 @@ import android.app.Activity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
@@ -65,5 +64,3 @@ class AdConsent {
         UserMessagingPlatform.showPrivacyOptionsForm(activity) { }
     }
 }
-
-val LocalAdConsent = staticCompositionLocalOf { AdConsent() }

@@ -6,7 +6,6 @@ import android.widget.FrameLayout
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
@@ -87,5 +86,3 @@ class BannerController(private val appContext: Context) {
         started = false
     }
 }
-
-val LocalBannerController = staticCompositionLocalOf<BannerController?> { null }

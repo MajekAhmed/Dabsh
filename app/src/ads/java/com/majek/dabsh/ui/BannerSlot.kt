@@ -46,16 +46,14 @@ private val BannerDark = Color(0xFF0A0F19)
 private val BannerLine = Color(0xFF2A3A55)
 
 @Composable
-fun BannerSlot(modifier: Modifier = Modifier) {
+fun BannerSlot(controller: BannerController, consent: AdConsent, modifier: Modifier = Modifier) {
     val dark = androidx.compose.foundation.isSystemInDarkTheme()
-    val controller = LocalBannerController.current
-    val consent = LocalAdConsent.current
     val background = if (dark) BannerDark else BannerLight
     val widthDp = LocalConfiguration.current.screenWidthDp
-    val state = controller?.state ?: BannerState.Failed
+    val state = controller.state
     // No ad request goes out before the consent gate has answered one way or the other.
     val waitingForConsent = consent.state == AdConsentState.Pending
-    val visible = BANNERS_ENABLED && state != BannerState.Failed && controller != null
+    val visible = BANNERS_ENABLED && state != BannerState.Failed
 
     Column(
         modifier = modifier
@@ -88,7 +86,7 @@ fun BannerSlot(modifier: Modifier = Modifier) {
                             color = if (dark) Color(0xFF8A93A5) else Color(0xFF8A8F99)
                         )
                     }
-                    if (controller != null && !waitingForConsent) {
+                    if (!waitingForConsent) {
                         AndroidView(
                             modifier = Modifier.fillMaxWidth(),
                             factory = { context ->

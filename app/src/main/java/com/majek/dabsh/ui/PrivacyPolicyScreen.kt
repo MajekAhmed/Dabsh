@@ -123,29 +123,8 @@ fun PrivacyPolicyScreen() {
             body = "لأي سؤال عن هذه السياسة: owen.ar2002@gmail.com"
         )
 
-        val consent = LocalAdConsent.current
-        val context = LocalContext.current
-        if (consent.privacyOptionsRequired) {
-            val activity = context as? android.app.Activity
-            if (activity != null) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .clickable { consent.showPrivacyOptions(activity) }
-                        .testTag("privacy-options"),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "إعدادات الخصوصية",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-        }
+        // Rendered by the ads build only, and only where the consent rules ask for it.
+        AdsHost.PrivacyOptions()
 
         Text(
             text = "النسخة المنشورة على الإنترنت، بنفس النص: majekahmed.github.io/Dabsh",

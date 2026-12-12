@@ -4,6 +4,12 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// The ad SDK is a build-time choice, not a runtime flag: `-PdabshAds=false` compiles the app
+// without the ads source set, without the Google Mobile Ads and consent dependencies, and
+// without their manifest entries, so there is nothing to initialise and no permission to ask
+// for. The default keeps the current build unchanged.
+val withAds: Boolean = (findProperty("dabshAds") as String?)?.toBoolean() ?: true
+
 android {
     namespace = "com.majek.dabsh"
     compileSdk = 36
@@ -12,10 +18,10 @@ android {
         applicationId = "com.majek.dabsh"
         minSdk = 21
         targetSdk = 36
-        // 6 / 1.4.1: the board stacks in portrait again (it was splitting 2-player portrait
-        // games into two columns), plus the typed target, rematch, text share and ads consent.
-        versionCode = 6
-        versionName = "1.4.1"
+        // 7 / 1.5: the ads-off build. `-PdabshAds=false` removes the ad SDK, its consent SDK
+        // and their manifest entries entirely; the default build keeps the test banner.
+        versionCode = 7
+        versionName = "1.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -73,6 +79,13 @@ android {
         }
     }
 
+    sourceSets {
+        getByName("main") {
+            // Exactly one of these defines com.majek.dabsh.ui.AdsHost.
+            java.srcDir(if (withAds) "src/ads/java" else "src/noads/java")
+        }
+    }
+
     buildFeatures {
         compose = true
     }
@@ -102,10 +115,13 @@ dependencies {
     implementation(libs.androidx.runtime)
     implementation(libs.androidx.animation)
 
-    // Ads: banners only, and only in the slot at the bottom of home and result.
-    implementation(libs.play.services.ads)
-    // Google's consent SDK: the EEA/UK form AdMob requires before a personalized ad.
-    implementation(libs.user.messaging.platform)
+    // Ads: banners only, and only in the slot at the bottom of home and result. Absent from the
+    // ads-off build, where the code that would use them is not compiled either.
+    if (withAds) {
+        implementation(libs.play.services.ads)
+        // Google's consent SDK: the EEA/UK form AdMob requires before a personalized ad.
+        implementation(libs.user.messaging.platform)
+    }
     implementation(libs.androidx.foundation)
 
     // Testing

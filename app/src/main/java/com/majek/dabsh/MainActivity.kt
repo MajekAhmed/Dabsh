@@ -18,7 +18,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -28,11 +27,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.majek.dabsh.ui.components.AppFrame as Frame
 import com.majek.dabsh.ui.GameBoardScreen
-import com.majek.dabsh.ui.AdConsent
-import com.majek.dabsh.ui.BannerController
+import com.majek.dabsh.ui.AdsHost
 import com.majek.dabsh.ui.GameOverlays
-import com.majek.dabsh.ui.LocalAdConsent
-import com.majek.dabsh.ui.LocalBannerController
 import com.majek.dabsh.ui.ModeScreen
 import com.majek.dabsh.ui.PlayerNamesScreen
 import com.majek.dabsh.ui.PrivacyPolicyScreen
@@ -50,14 +46,11 @@ class MainActivity : ComponentActivity() {
     // one inside onCreate is what used to wipe every round on every rotation.
     private val viewModel: GameViewModel by viewModels()
 
-    // One banner for the whole app, and one consent answer: neither belongs to a screen.
-    private lateinit var banner: BannerController
-    private val consent = AdConsent()
-
     override fun onResume() {
         super.onResume()
-        // The consent form can only be shown once the activity is resumed, and only once.
-        consent.request(this)
+        // The ads build starts its banner and asks for consent here; the ads-off build does
+        // nothing at all, because it has no ad SDK to start.
+        AdsHost.onResumed(this)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -67,17 +60,8 @@ class MainActivity : ComponentActivity() {
         // navigation bar off the ad strip.
         enableEdgeToEdge()
 
-        banner = BannerController(applicationContext)
-
         setContent {
             DabshTheme(dark = isSystemInDarkTheme()) {
-                CompositionLocalProvider(
-                    LocalBannerController provides banner,
-                    LocalAdConsent provides consent
-                ) {
-                    DisposableEffect(Unit) {
-                        onDispose { banner.destroy() }
-                    }
                 // The app is Arabic only, so the whole tree is right to left regardless of the
                 // phone's language: the first team is on the right, as the design shows it.
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -99,7 +83,6 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                     }
-                }
                 }
             }
         }

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Everything the ad SDK needs lives in this file, and only this file.
+
+  The ads-off build compiles the `src/noads` source set instead, so this manifest is never
+  merged into it: no INTERNET permission, no AdMob app id, nothing for Play's data-safety
+  review to find.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- The ads SDK needs the network. This is the only reason the app asks for it: the score
+         counter itself still works with no connection. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application>
+        <!-- Google Mobile Ads: the app id, not the unit id. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-7808408145006791~7841062928" />
+    </application>
+</manifest>

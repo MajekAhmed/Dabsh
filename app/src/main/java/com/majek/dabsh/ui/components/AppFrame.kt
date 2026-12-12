@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.majek.dabsh.ui.BannerSlot
+import com.majek.dabsh.ui.AdsHost
 
 /**
  * The frame every screen except the splash sits in: content on top, the ad strip under it,
@@ -44,7 +44,9 @@ fun AppFrame(
             content = content
         )
         if (banner) {
-            BannerSlot()
+            // One call, two answers: the ads build draws its 56dp strip here, the ads-off build
+            // draws nothing and reserves no space at all.
+            AdsHost.Strip()
         } else {
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         }
