@@ -16,7 +16,7 @@ for mode in gestural threebutton; do
   sleep 5
 
   set +e
-  ./gradlew connectedDebugAndroidTest --no-daemon \
+  ./gradlew connectedWithAdsDebugAndroidTest --no-daemon \
     -Pandroid.testInstrumentationRunnerArguments.class=com.majek.dabsh.NavigationInsetsTest
   mode_status=$?
   set -e
