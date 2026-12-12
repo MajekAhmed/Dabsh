@@ -26,6 +26,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -40,6 +41,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.majek.dabsh.R
 import com.majek.dabsh.ui.components.AppFrame
 import com.majek.dabsh.ui.components.PrimaryButton
 import com.majek.dabsh.ui.components.ScreenHeader
@@ -79,7 +81,7 @@ fun TargetScreen(vm: GameViewModel, onStart: () -> Unit) {
                 .padding(horizontal = 24.dp)
         ) {
             Spacer(Modifier.height(12.dp))
-            ScreenHeader(kicker = "آخر خطوة", title = "عدد النقاط", subtitle = "أول ما حد يوصلها الجولة تخلص")
+            ScreenHeader(kicker = stringResource(R.string.target_kicker), title = stringResource(R.string.target_title), subtitle = stringResource(R.string.target_rule))
             Spacer(Modifier.height(20.dp))
 
             // The card grows with the text instead of holding a fixed 230dp: at a large system
@@ -105,7 +107,7 @@ fun TargetScreen(vm: GameViewModel, onStart: () -> Unit) {
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = "الهدف",
+                        text = stringResource(R.string.target_label),
                         fontFamily = Cairo,
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -119,7 +121,7 @@ fun TargetScreen(vm: GameViewModel, onStart: () -> Unit) {
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "نقطة",
+                        text = stringResource(R.string.unit_point),
                         fontFamily = Cairo,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp,
@@ -131,9 +133,9 @@ fun TargetScreen(vm: GameViewModel, onStart: () -> Unit) {
             Spacer(Modifier.height(14.dp))
             Text(
                 text = when {
-                    text.isEmpty() -> "اكتب رقم الهدف الأول"
-                    !valid -> "الرقم لازم يبقى من 1 لـ9999"
-                    else -> "اضغط على الرقم عشان تعدله"
+                    text.isEmpty() -> stringResource(R.string.target_hint_empty)
+                    !valid -> stringResource(R.string.target_hint_invalid)
+                    else -> stringResource(R.string.target_hint_ok)
                 },
                 modifier = Modifier.fillMaxWidth().testTag("target-hint"),
                 textAlign = TextAlign.End,
@@ -144,7 +146,7 @@ fun TargetScreen(vm: GameViewModel, onStart: () -> Unit) {
 
             Spacer(Modifier.height(24.dp))
             PrimaryButton(
-                text = "ابدأ الجولة",
+                text = stringResource(R.string.action_start_round),
                 onClick = onStart,
                 enabled = valid,
                 modifier = Modifier.testTag("start")

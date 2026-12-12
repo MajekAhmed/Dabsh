@@ -226,8 +226,17 @@ class GameViewModel(private val state: SavedStateHandle) : ViewModel() {
         persist()
     }
 
+    /**
+     * Changes the target in the middle of a game, which is the one thing a group playing to a
+     * house rule asks for. Raising it above everyone's score puts the game back in play; lowering
+     * it under the leader ends it, exactly as if that had been the target from the start.
+     */
     fun setTarget(target: Int) {
-        targetScore = target.coerceIn(MIN_TARGET, MAX_TARGET)
+        val value = target.coerceIn(MIN_TARGET, MAX_TARGET)
+        targetScore = value
+        if (sides.isNotEmpty()) {
+            phase = if (sides.any { it.score >= value }) GamePhase.Finished else GamePhase.Playing
+        }
         persist()
     }
 
@@ -303,15 +312,6 @@ class GameViewModel(private val state: SavedStateHandle) : ViewModel() {
         phase = GamePhase.Playing
         persist()
         return true
-    }
-
-    fun resetGame() {
-        if (sides.isEmpty()) {
-            phase = GamePhase.Setup
-            persist()
-        } else {
-            rematch()
-        }
     }
 
     fun clearAllPlayers() {

@@ -19,11 +19,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.majek.dabsh.R
 import com.majek.dabsh.ui.components.DabshLogo
 import com.majek.dabsh.ui.theme.Amber
 import com.majek.dabsh.ui.theme.Cairo
@@ -56,7 +58,7 @@ fun SplashScreen(onFinished: () -> Unit) {
             DabshLogo(wordSize = 52)
             Spacer(Modifier.height(28.dp))
             Text(
-                text = "عدّاد الدومينو",
+                text = stringResource(R.string.app_tagline),
                 fontFamily = Cairo,
                 fontWeight = FontWeight.Normal,
                 fontSize = 14.sp,

@@ -8,6 +8,12 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -35,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -47,6 +54,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.majek.dabsh.R
 import com.majek.dabsh.model.Side
 import com.majek.dabsh.ui.components.AppFrame
 import com.majek.dabsh.ui.components.AutoSizeText
@@ -71,6 +79,7 @@ fun GameBoardScreen(
 ) {
     val dark = androidx.compose.foundation.isSystemInDarkTheme()
     var confirmExit by remember { mutableStateOf(false) }
+    var editTarget by remember { mutableStateOf(false) }
 
     // Back on a live board asks first: leaving mid-game is easy to do by accident and there is
     // no undo for a half-played round.
@@ -94,7 +103,12 @@ fun GameBoardScreen(
     }
 
     AppFrame {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            // The target is a house rule, and a house rule can change mid-game. It sits in one
+            // quiet line above the board so the stripes still get everything else.
+            TargetBar(target = vm.targetScore, onEdit = { editTarget = true })
+
+            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
             // The screen decides the split, never the number of players: a 2-player game in
             // portrait is one stripe above the other, and only a landscape screen puts them side
             // by side. (The first version asked the same question backwards and split portrait
@@ -132,7 +146,19 @@ fun GameBoardScreen(
                     }
                 }
             }
+            }
         }
+    }
+
+    if (editTarget) {
+        TargetEditDialog(
+            current = vm.targetScore,
+            onDismiss = { editTarget = false },
+            onConfirm = { value ->
+                vm.setTarget(value)
+                editTarget = false
+            }
+        )
     }
 
     if (confirmExit) {
@@ -200,6 +226,10 @@ private fun Stripe(
             .fillMaxWidth()
             .background(slot.surface)
     ) {
+        // Read here, not inside the semantics block: that lambda is not composable.
+        val stateText = stringResource(R.string.board_side_state, side.name, side.score)
+        val turnText = stringResource(R.string.board_your_turn)
+
         val panelModifier = if (teams) {
             Modifier
                 .fillMaxWidth(0.867f)
@@ -225,14 +255,14 @@ private fun Stripe(
                 .combinedClickable(
                     // The long press is the only way to the round history, so it carries a label
                     // of its own: without it TalkBack reads it as an unnamed long click.
-                    onClickLabel = "أضف نقاط",
-                    onLongClickLabel = "سجل الجولات",
+                    onClickLabel = stringResource(R.string.board_add_points_label),
+                    onLongClickLabel = stringResource(R.string.board_history_label),
                     onClick = onTap,
                     onLongClick = onLongPress
                 )
                 .semantics {
-                    contentDescription = "${side.name}، ${side.score} نقطة"
-                    if (isTurn) stateDescription = "دورك"
+                    contentDescription = stateText
+                    if (isTurn) stateDescription = turnText
                 }
                 .testTag("player-$index"),
             contentAlignment = Alignment.Center
@@ -259,7 +289,7 @@ private fun Stripe(
                     )
                 }
                 AutoSizeText(
-                    text = side.name.ifBlank { "لاعب ${index + 1}" },
+                    text = side.name.ifBlank { stringResource(R.string.player_default_numbered, index + 1) },
                     style = TextStyle(
                         fontFamily = Cairo,
                         fontWeight = FontWeight.Bold,
@@ -305,7 +335,7 @@ private fun ExitDialog(onDismiss: () -> Unit, onExit: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "تخرج من الجولة؟",
+                text = stringResource(R.string.exit_title),
                 fontFamily = Cairo,
                 fontWeight = FontWeight.Bold,
                 fontSize = 20.sp,
@@ -314,7 +344,7 @@ private fun ExitDialog(onDismiss: () -> Unit, onExit: () -> Unit) {
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "النتيجة هتتحفظ، وتقدر ترجع تكملها بعدين",
+                text = stringResource(R.string.exit_body),
                 fontFamily = Cairo,
                 fontSize = 13.sp,
                 lineHeight = 20.sp,
@@ -323,7 +353,7 @@ private fun ExitDialog(onDismiss: () -> Unit, onExit: () -> Unit) {
             Spacer(Modifier.height(18.dp))
             Row(Modifier.fillMaxWidth()) {
                 Box(Modifier.weight(1f)) {
-                    PrimaryButton(text = "اخرج", onClick = onExit)
+                    PrimaryButton(text = stringResource(R.string.action_exit), onClick = onExit)
                 }
                 Spacer(Modifier.size(12.dp))
                 Box(
@@ -336,7 +366,148 @@ private fun ExitDialog(onDismiss: () -> Unit, onExit: () -> Unit) {
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "كمّل",
+                        text = stringResource(R.string.action_continue),
+                        fontFamily = Cairo,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** One quiet line: the target the game plays to, and a way to change it. */
+@Composable
+private fun TargetBar(target: Int, onEdit: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            // 48, not 44: the edit button inside has to keep a full finger-sized target.
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.End
+    ) {
+        Text(
+            text = stringResource(R.string.board_target_chip, target),
+            fontFamily = Cairo,
+            fontWeight = FontWeight.Bold,
+            fontSize = 13.sp,
+            lineHeight = 18.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag("target-chip")
+        )
+        Spacer(Modifier.width(10.dp))
+        Box(
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .clickable(onClickLabel = stringResource(R.string.board_target_edit_label), onClick = onEdit)
+                .padding(horizontal = 10.dp, vertical = 8.dp)
+                .testTag("target-edit"),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = stringResource(R.string.action_edit),
+                fontFamily = Cairo,
+                fontWeight = FontWeight.Bold,
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+    }
+}
+
+/**
+ * Changes the target without leaving the board.
+ *
+ * Same rule as the setup screen: digits only, 1 to 9999, and the save button stays off until the
+ * field holds a number the game can use.
+ */
+@Composable
+private fun TargetEditDialog(current: Int, onDismiss: () -> Unit, onConfirm: (Int) -> Unit) {
+    var text by remember { mutableStateOf(current.toString()) }
+    val value = text.toIntOrNull()
+    val valid = value != null && value in 1..9999
+
+    Box(Modifier.fillMaxSize()) {
+        // The scrim is its own node: a clickable parent would swallow the card's buttons.
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.6f))
+                .clickable(onClickLabel = stringResource(R.string.action_close), onClick = onDismiss)
+        )
+        Column(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .fillMaxWidth()
+                .padding(32.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surface)
+                .padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = stringResource(R.string.target_dialog_title),
+                fontFamily = Cairo,
+                fontWeight = FontWeight.Bold,
+                fontSize = 20.sp,
+                lineHeight = 30.sp,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(Modifier.height(12.dp))
+            BasicTextField(
+                value = text,
+                onValueChange = { typed -> text = typed.filter { it.isDigit() }.take(4) },
+                singleLine = true,
+                textStyle = TextStyle(
+                    fontFamily = Cairo,
+                    fontWeight = FontWeight.Black,
+                    fontSize = 44.sp,
+                    lineHeight = 56.sp,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurface
+                ),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("target-dialog-field")
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = if (valid) stringResource(R.string.target_rule) else stringResource(R.string.target_hint_invalid),
+                fontFamily = Cairo,
+                fontSize = 12.sp,
+                lineHeight = 18.sp,
+                color = if (valid) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error
+            )
+            Spacer(Modifier.height(16.dp))
+            Row(Modifier.fillMaxWidth()) {
+                Box(Modifier.weight(1f)) {
+                    PrimaryButton(
+                        text = stringResource(R.string.action_save),
+                        onClick = { value?.let(onConfirm) },
+                        enabled = valid,
+                        modifier = Modifier.testTag("target-dialog-save")
+                    )
+                }
+                Spacer(Modifier.size(12.dp))
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(52.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp))
+                        .clickable { onDismiss() }
+                        .testTag("target-dialog-cancel"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = stringResource(R.string.action_cancel),
                         fontFamily = Cairo,
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp,

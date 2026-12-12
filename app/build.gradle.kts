@@ -14,8 +14,8 @@ android {
         targetSdk = 36
         // 7 / 1.5: the ads-off flavor. `noAds` carries no ad SDK, no consent SDK, no INTERNET
         // permission and no AdMob app id; `withAds` keeps the test banner.
-        versionCode = 7
-        versionName = "1.5"
+        versionCode = 8
+        versionName = "1.5.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -118,6 +118,8 @@ dependencies {
     // Google's consent SDK: the EEA/UK form AdMob requires before a personalized ad.
     "withAdsImplementation"(libs.user.messaging.platform)
     implementation(libs.androidx.foundation)
+    // Installs the bundled baseline profile on phones that did not get it from Play.
+    implementation(libs.androidx.profileinstaller)
 
     // Testing
     testImplementation(libs.junit)

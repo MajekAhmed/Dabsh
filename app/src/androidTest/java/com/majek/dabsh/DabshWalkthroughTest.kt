@@ -470,6 +470,29 @@ class DabshWalkthroughTest {
         assertEquals("خطوات فشلت: $failures", emptyList<String>(), failures)
     }
 
+    @Test
+    fun i_targetChangeMidGame() {
+        step("target-changed-mid-game") {
+            startSolo(listOf("أحمد", "سارة"), 100)
+            addRound(0, "20")
+            shot("board-before-target-change")
+
+            rule.onNodeWithTag("target-edit").performClick()
+            awaitTag("target-dialog-field")
+            rule.onNodeWithTag("target-dialog-field").performTextReplacement("15")
+            closeKeyboard()
+            rule.onNodeWithTag("target-dialog-save").performClick()
+            settle(800)
+
+            // 20 already beats a target of 15, so moving the target has to end the round now.
+            awaitText("الهدف 15")
+            awaitText("الفائز")
+            shot("target-changed-victory")
+        }
+
+        assertEquals("خطوات فشلت: $failures", emptyList<String>(), failures)
+    }
+
     private fun shell(command: String) {
         runCatching {
             val fd = InstrumentationRegistry.getInstrumentation().uiAutomation

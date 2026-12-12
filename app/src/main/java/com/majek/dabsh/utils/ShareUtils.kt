@@ -64,7 +64,7 @@ object ShareCard {
             color = WHITE
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("دبش", width / 2f, py(160f), logo)
+        canvas.drawText(context.getString(R.string.brand_name), width / 2f, py(160f), logo)
         drawTile(canvas, width / 2f - px(72f), py(180f), px(144f), px(84f))
 
         val kicker = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -73,7 +73,7 @@ object ShareCard {
             color = AMBER
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("الفائز", width / 2f, py(360f), kicker)
+        canvas.drawText(context.getString(R.string.winner_kicker), width / 2f, py(360f), kicker)
 
         val namePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = black
@@ -129,7 +129,7 @@ object ShareCard {
             color = MUTED
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("دبش · عدّاد الدومينو", width / 2f, py(1130f), foot)
+        canvas.drawText(context.getString(R.string.share_card_footer), width / 2f, py(1130f), foot)
 
         return bitmap
     }
@@ -181,7 +181,7 @@ fun shareCard(context: Context, data: ShareCardData, height: Int = ShareCard.HEI
         putExtra(Intent.EXTRA_STREAM, uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    context.startActivity(Intent.createChooser(intent, "شارك كارت الفوز"))
+    context.startActivity(Intent.createChooser(intent, context.getString(R.string.action_share_card)))
 }
 
 /**
@@ -200,5 +200,5 @@ fun shareResultText(context: Context, data: ShareCardData) {
         type = "text/plain"
         putExtra(Intent.EXTRA_TEXT, line)
     }
-    context.startActivity(Intent.createChooser(intent, "شارك النتيجة"))
+    context.startActivity(Intent.createChooser(intent, context.getString(R.string.share_chooser_text)))
 }

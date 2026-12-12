@@ -18,11 +18,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.majek.dabsh.R
 import com.majek.dabsh.ui.theme.Amber
 import com.majek.dabsh.ui.theme.Cairo
 import com.majek.dabsh.ui.theme.Navy
@@ -103,7 +105,7 @@ fun DabshLogo(
 ) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            text = "دبش",
+            text = stringResource(R.string.brand_name),
             fontFamily = Cairo,
             fontWeight = FontWeight.Black,
             fontSize = wordSize.sp,

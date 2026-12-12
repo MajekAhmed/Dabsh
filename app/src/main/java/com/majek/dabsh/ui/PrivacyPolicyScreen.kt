@@ -18,7 +18,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.majek.dabsh.R
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -43,96 +45,68 @@ fun PrivacyPolicyScreen() {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = "🔐 سياسة الخصوصية",
+            text = stringResource(R.string.privacy_title),
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary
         )
         Text(
-            text = "تطبيق دبش · com.majek.dabsh\nآخر تحديث: 12 ديسمبر 2026",
+            text = stringResource(R.string.privacy_meta),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(
-            text = "دبش تطبيق لحساب نقاط الجولات في الدومينو والألعاب المشابهة. " +
-                "التطبيق نفسه لا يجمع أي بيانات ولا يرسل شيئًا، ويعمل بدون إنترنت. " +
-                "والنسخة التي تعرض إعلانات هي وحدها التي تطلب إذن الإنترنت، ولا سبب له غير " +
-                "شريط الإعلان في أسفل الشاشة.",
+            text = stringResource(R.string.privacy_intro),
             style = MaterialTheme.typography.bodyLarge,
             lineHeight = 26.sp
         )
 
         PolicySection(
-            title = "١. ماذا يفعل دبش",
-            body = "يسجّل دبش نقاط كل جولة من ٢ إلى ٤ لاعبين، ويعرض المجاميع، ويبيّن من وصل " +
-                "إلى نقاط الفوز أولًا. يعمل التطبيق بالكامل على جهازك."
+            title = stringResource(R.string.privacy_s1_title),
+            body = stringResource(R.string.privacy_s1_body)
         )
         PolicySection(
-            title = "٢. البيانات التي نجمعها",
-            body = "لا شيء. لا يجمع دبش أي معلومات شخصية ولا يرسلها، ولا يوجد حساب ولا تسجيل " +
-                "دخول. لا يجمع التطبيق اسمك أو بريدك الإلكتروني أو رقم هاتفك أو جهات اتصالك " +
-                "أو موقعك أو أي ملف على جهازك، ولا يرسل إليه شيئًا. والنسخة التي لا تعرض " +
-                "إعلانات لا تتصل بأي جهة على الإطلاق. أما في النسخة التي تعرض إعلانات " +
-                "فالاستثناء الوحيد هو إعلان Google AdMob: جوجل هي التي تختار الإعلان وقد تستخدم " +
-                "معرّف الإعلانات في جهازك لعرض إعلان مناسب، وذلك وفق سياسة خصوصية جوجل، وليس " +
-                "عند دبش أي وصول إلى هذه البيانات."
+            title = stringResource(R.string.privacy_s2_title),
+            body = stringResource(R.string.privacy_s2_body)
         )
         PolicySection(
-            title = "٣. الأذونات",
-            body = "النسخة التي لا تعرض إعلانات لا تطلب أي إذن على الإطلاق. والنسخة التي تعرض " +
-                "إعلانات تطلب إذنًا واحدًا فقط: الإنترنت، ولا سبب له غير شريط الإعلان. " +
-                "ولا تطلب أي نسخة من دبش الموقع ولا الكاميرا ولا الميكروفون ولا جهات الاتصال " +
-                "ولا الصور أو الملفات ولا الرسائل ولا سجل المكالمات. وإذا لم يوجد اتصال، يعمل " +
-                "الحساب بالكامل ويختفي شريط الإعلان وحده."
+            title = stringResource(R.string.privacy_s3_title),
+            body = stringResource(R.string.privacy_s3_body)
         )
         PolicySection(
-            title = "٤. البيانات المحفوظة على جهازك",
-            body = "أسماء اللاعبين ونقاط الجولات وهدف الفوز تبقى على جهازك وحده. تُحفظ حالة " +
-                "اللعبة في ذاكرة التطبيق عشان ترجع لنفس الجولة لو النظام أغلق التطبيق، وتُفقد " +
-                "عند إغلاقه من قائمة التطبيقات. لا توجد قاعدة بيانات ولا ملف إعدادات ولا نسخة " +
-                "احتياطية، ولا يخرج أي منها من الجهاز."
+            title = stringResource(R.string.privacy_s4_title),
+            body = stringResource(R.string.privacy_s4_body)
         )
         PolicySection(
-            title = "٥. المشاركة",
-            body = "في شاشة الفوز زرّان: مشاركة كارت صورة، ومشاركة النتيجة كنص. الاثنان يسلّمان " +
-                "المحتوى إلى قائمة المشاركة في أندرويد وأنت تختار التطبيق الذي يستلمه؛ لا يرسل " +
-                "دبش شيئًا بنفسه ولا يحتفظ بنسخة ولا يسجّل التطبيق الذي اخترته. وإذا شاركت، " +
-                "يتعامل التطبيق الذي اخترته مع المحتوى وفق سياسته."
+            title = stringResource(R.string.privacy_s5_title),
+            body = stringResource(R.string.privacy_s5_body)
         )
         PolicySection(
-            title = "٦. الأطراف الأخرى",
-            body = "في النسخة التي تعرض إعلانات، الطرف الخارجي الوحيد هو Google AdMob لشريط " +
-                "الإعلان، وسياسة جوجل تحكم ما تجمعه: policies.google.com/privacy. وفي النسخة " +
-                "التي لا تعرض إعلانات لا يوجد أي طرف خارجي أصلًا. لا توجد أدوات تحليل ولا تتبّع " +
-                "ولا إحصاءات أعطال ولا أدوات تواصل اجتماعي، ولا تُباع أي بيانات أو تُشارك مع أي " +
-                "جهة أخرى. ولمستخدمي أوروبا في النسخة التي تعرض إعلانات: يظهر نموذج موافقة " +
-                "الإعلانات مرة واحدة، وتقدر تغيّر اختيارك في أي وقت من زر «إعدادات الخصوصية» " +
-                "في هذه الشاشة."
+            title = stringResource(R.string.privacy_s6_title),
+            body = stringResource(R.string.privacy_s6_body)
         )
         PolicySection(
-            title = "٧. الأطفال",
-            body = "التطبيق غير موجّه للأطفال، ولأنه لا يجمع بيانات من أي شخص فهو لا يجمعها من الأطفال."
+            title = stringResource(R.string.privacy_s7_title),
+            body = stringResource(R.string.privacy_s7_body)
         )
         PolicySection(
-            title = "٨. حذف البيانات",
-            body = "لا توجد بيانات محفوظة لحذفها. إزالة التطبيق تحذف التطبيق وأي حالة لعب موجودة " +
-                "في الذاكرة."
+            title = stringResource(R.string.privacy_s8_title),
+            body = stringResource(R.string.privacy_s8_body)
         )
         PolicySection(
-            title = "٩. التغييرات على هذه السياسة",
-            body = "إذا تغيّر التطبيق بشكل يؤثر على هذه السياسة، ستُحدَّث هذه الشاشة والصفحة " +
-                "المنشورة معًا، وسيتغيّر التاريخ في الأعلى."
+            title = stringResource(R.string.privacy_s9_title),
+            body = stringResource(R.string.privacy_s9_body)
         )
         PolicySection(
-            title = "١٠. التواصل",
-            body = "لأي سؤال عن هذه السياسة: owen.ar2002@gmail.com"
+            title = stringResource(R.string.privacy_s10_title),
+            body = stringResource(R.string.privacy_s10_body)
         )
 
         // Rendered by the ads build only, and only where the consent rules ask for it.
         AdsHost.PrivacyOptions()
 
         Text(
-            text = "النسخة المنشورة على الإنترنت، بنفس النص: majekahmed.github.io/Dabsh",
+            text = stringResource(R.string.privacy_online),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

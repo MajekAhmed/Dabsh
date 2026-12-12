@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
@@ -27,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.majek.dabsh.R
 import com.majek.dabsh.ui.components.AppFrame
 import com.majek.dabsh.ui.components.CheckMark
 import com.majek.dabsh.ui.components.DominoTile
@@ -48,15 +50,15 @@ fun ModeScreen(vm: GameViewModel, onNext: () -> Unit, onPrivacy: () -> Unit) {
         Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
             Spacer(Modifier.height(12.dp))
             ScreenHeader(
-                kicker = "دبش",
-                title = "اختار طريقة اللعب",
-                subtitle = "الطريقة بتحدد شكل شاشة اللعب"
+                kicker = stringResource(R.string.brand_name),
+                title = stringResource(R.string.mode_title),
+                subtitle = stringResource(R.string.mode_subtitle)
             )
             Spacer(Modifier.height(28.dp))
 
             ModeCard(
-                title = "فردي",
-                subtitle = "من ٢ لـ ٤ لاعبين، كل واحد لوحده",
+                title = stringResource(R.string.mode_solo),
+                subtitle = stringResource(R.string.mode_solo_sub),
                 selected = vm.draftMode == GameMode.Solo,
                 onSelect = { vm.chooseMode(GameMode.Solo) },
                 icon = { tint -> PeopleMark(tint = tint, size = 26.dp) },
@@ -64,8 +66,8 @@ fun ModeScreen(vm: GameViewModel, onNext: () -> Unit, onPrivacy: () -> Unit) {
             )
             Spacer(Modifier.height(12.dp))
             ModeCard(
-                title = "زوجي",
-                subtitle = "فريقين، كل فريق اسم واحد",
+                title = stringResource(R.string.mode_teams),
+                subtitle = stringResource(R.string.mode_teams_sub),
                 selected = vm.draftMode == GameMode.Teams,
                 onSelect = { vm.chooseMode(GameMode.Teams) },
                 icon = { tint -> DominoTile(Modifier.size(26.dp), tile = tint, pip = Amber, rotation = 0f) },
@@ -73,10 +75,10 @@ fun ModeScreen(vm: GameViewModel, onNext: () -> Unit, onPrivacy: () -> Unit) {
             )
 
             Spacer(Modifier.weight(1f))
-            PrimaryButton(text = "التالي", onClick = onNext, modifier = Modifier.testTag("mode-next"))
+            PrimaryButton(text = stringResource(R.string.action_next), onClick = onNext, modifier = Modifier.testTag("mode-next"))
             Spacer(Modifier.height(10.dp))
             Text(
-                text = "سياسة الخصوصية",
+                text = stringResource(R.string.action_privacy),
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { onPrivacy() }

@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
@@ -31,6 +32,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
+import com.majek.dabsh.utils.NameMemory
+import com.majek.dabsh.R
 import com.majek.dabsh.ui.components.AppFrame
 import com.majek.dabsh.ui.components.NumberChip
 import com.majek.dabsh.ui.components.PrimaryButton
@@ -47,10 +52,21 @@ import com.majek.dabsh.viewmodel.GameViewModel
 @Composable
 fun PlayerNamesScreen(vm: GameViewModel, onNext: () -> Unit) {
     val count = vm.draftCount
+    val context = LocalContext.current
+
+    // Names typed last time come back, but only into fields that are still empty: a game the
+    // system restored keeps the names it was played with.
+    LaunchedEffect(Unit) {
+        if (vm.draftNames.all { it.isBlank() }) {
+            NameMemory.solo(context).forEachIndexed { index, name ->
+                if (index < vm.draftNames.size) vm.setDraftName(index, name)
+            }
+        }
+    }
     AppFrame {
         Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
             Spacer(Modifier.height(12.dp))
-            ScreenHeader(kicker = "فردي", title = "أسماء اللاعبين", subtitle = "اضغط على الاسم عشان تعدله")
+            ScreenHeader(kicker = stringResource(R.string.mode_solo), title = stringResource(R.string.players_title), subtitle = stringResource(R.string.players_subtitle))
             Spacer(Modifier.height(16.dp))
 
             Row(
@@ -59,7 +75,7 @@ fun PlayerNamesScreen(vm: GameViewModel, onNext: () -> Unit) {
                 horizontalArrangement = Arrangement.End
             ) {
                 Text(
-                    text = "عدد اللاعبين",
+                    text = stringResource(R.string.players_count),
                     fontFamily = Cairo,
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -88,7 +104,7 @@ fun PlayerNamesScreen(vm: GameViewModel, onNext: () -> Unit) {
 
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    text = "شكل شاشة اللعب",
+                    text = stringResource(R.string.split_label),
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.End,
                     fontFamily = Cairo,
@@ -102,7 +118,14 @@ fun PlayerNamesScreen(vm: GameViewModel, onNext: () -> Unit) {
             }
 
             Spacer(Modifier.height(16.dp))
-            PrimaryButton(text = "التالي", onClick = onNext, modifier = Modifier.testTag("names-next"))
+            PrimaryButton(
+                text = stringResource(R.string.action_next),
+                onClick = {
+                    NameMemory.saveSolo(context, vm.draftNames.take(count))
+                    onNext()
+                },
+                modifier = Modifier.testTag("names-next")
+            )
             Spacer(Modifier.height(16.dp))
         }
     }
@@ -121,8 +144,9 @@ private fun CountSegment(selected: Int, onSelect: (Int) -> Unit) {
             val active = value == selected
             Box(
                 modifier = Modifier
-                    .width(44.dp)
-                    .height(36.dp)
+                    // 48dp square: the smallest target a finger hits reliably.
+                    .width(48.dp)
+                    .height(48.dp)
                     .clip(RoundedCornerShape(9.dp))
                     .background(if (active) Amber else androidx.compose.ui.graphics.Color.Transparent)
                     .clickable { onSelect(value) }
@@ -147,7 +171,7 @@ fun NameField(
     onValueChange: (String) -> Unit,
     index: Int,
     slot: PlayerSlot,
-    label: String = "اللاعب"
+    label: String = stringResource(R.string.player_default)
 ) {
     // The height is a minimum, not a fixed 64dp: with a large system font the label and the name
     // together were taller than the box, and the bottom of the name was cut off by the border.
@@ -195,7 +219,7 @@ fun NameField(
                     Box(contentAlignment = Alignment.CenterEnd) {
                         if (value.isEmpty()) {
                             Text(
-                                text = "الاسم",
+                                text = stringResource(R.string.player_name_label),
                                 fontFamily = Cairo,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 20.sp,

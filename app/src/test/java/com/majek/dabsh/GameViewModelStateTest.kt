@@ -55,7 +55,7 @@ class GameViewModelStateTest {
         val viewModel = GameViewModel(SavedStateHandle())
         viewModel.startGame(listOf("أ", "ب"), 100)
         viewModel.addRound(0, 30)
-        viewModel.resetGame()
+        viewModel.rematch()
 
         assertEquals(2, viewModel.players.size)
         assertTrue(viewModel.players.all { it.rounds.isEmpty() })

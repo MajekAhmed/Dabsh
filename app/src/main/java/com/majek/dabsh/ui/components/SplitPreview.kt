@@ -13,10 +13,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.majek.dabsh.R
 import com.majek.dabsh.ui.theme.Cairo
 import com.majek.dabsh.ui.theme.PlayerSlot
 
@@ -48,7 +50,7 @@ fun SplitPreview(
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = name.ifBlank { "لاعب ${index + 1}" },
+                        text = name.ifBlank { stringResource(R.string.player_default_numbered, index + 1) },
                         fontFamily = Cairo,
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,

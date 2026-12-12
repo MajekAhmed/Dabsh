@@ -42,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -57,6 +58,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.majek.dabsh.R
 import com.majek.dabsh.model.Side
 import com.majek.dabsh.ui.components.CheckMark
 import com.majek.dabsh.ui.components.CrossMark
@@ -148,7 +150,7 @@ private fun PointsPopup(side: Side, index: Int, vm: GameViewModel) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(horizontalAlignment = Alignment.Start) {
                     Text(
-                        text = if (editing != null) "تعديل الجولة ${editing + 1}" else "الجولة ${side.rounds.size + 1}",
+                        text = if (editing != null) stringResource(R.string.sheet_round_edit_title, editing + 1) else stringResource(R.string.sheet_round_title, side.rounds.size + 1),
                         fontFamily = Cairo,
                         fontSize = 11.sp,
                         color = slot.onSurface.copy(alpha = 0.7f)
@@ -161,7 +163,7 @@ private fun PointsPopup(side: Side, index: Int, vm: GameViewModel) {
                         color = slot.onSurface
                     )
                     Text(
-                        text = "النتيجة الحالية ${side.score}",
+                        text = stringResource(R.string.sheet_current_score, side.score),
                         fontFamily = Cairo,
                         fontSize = 12.sp,
                         color = slot.onSurface.copy(alpha = 0.75f)
@@ -182,7 +184,7 @@ private fun PointsPopup(side: Side, index: Int, vm: GameViewModel) {
                         .padding(horizontal = 10.dp, vertical = 6.dp)
                 ) {
                     Text(
-                        text = "الجولات · ${side.rounds.size}",
+                        text = stringResource(R.string.sheet_rounds_count, side.rounds.size),
                         fontFamily = Cairo,
                         fontWeight = FontWeight.Bold,
                         fontSize = 11.sp,
@@ -206,7 +208,7 @@ private fun PointsPopup(side: Side, index: Int, vm: GameViewModel) {
                 color = slot.onSurface
             )
             Text(
-                text = if (editing != null) "النقاط الجديدة" else "نقاط الجولة",
+                text = if (editing != null) stringResource(R.string.sheet_points_new) else stringResource(R.string.sheet_points),
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center,
                 fontFamily = Cairo,
@@ -267,7 +269,7 @@ private fun PointsPopup(side: Side, index: Int, vm: GameViewModel) {
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "إلغاء",
+                    text = stringResource(R.string.action_cancel),
                     fontFamily = Cairo,
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp,
@@ -353,7 +355,7 @@ private fun HistoryHost(vm: GameViewModel) {
                     )
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        text = "جولات ${side.name}",
+                        text = stringResource(R.string.history_title, side.name),
                         fontFamily = Cairo,
                         fontWeight = FontWeight.Black,
                         fontSize = 18.sp,
@@ -361,7 +363,7 @@ private fun HistoryHost(vm: GameViewModel) {
                     )
                     Spacer(Modifier.weight(1f))
                     Text(
-                        text = "المجموع ${side.score}",
+                        text = stringResource(R.string.history_total, side.score),
                         fontFamily = Cairo,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp,
@@ -373,7 +375,7 @@ private fun HistoryHost(vm: GameViewModel) {
 
                 if (side.rounds.isEmpty()) {
                     Text(
-                        text = "مفيش جولات لسه",
+                        text = stringResource(R.string.history_empty),
                         modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp),
                         textAlign = TextAlign.Center,
                         fontFamily = Cairo,
@@ -396,7 +398,7 @@ private fun HistoryHost(vm: GameViewModel) {
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "جولة ${round + 1}",
+                                    text = stringResource(R.string.history_round, round + 1),
                                     fontFamily = Cairo,
                                     fontSize = 13.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -412,7 +414,7 @@ private fun HistoryHost(vm: GameViewModel) {
                                 )
                                 Spacer(Modifier.weight(1f))
                                 Text(
-                                    text = "تعديل",
+                                    text = stringResource(R.string.action_edit),
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(8.dp))
                                         .clickable {
@@ -428,7 +430,7 @@ private fun HistoryHost(vm: GameViewModel) {
                                 )
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    text = "حذف",
+                                    text = stringResource(R.string.action_delete),
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(8.dp))
                                         .clickable {
@@ -459,7 +461,7 @@ private fun HistoryHost(vm: GameViewModel) {
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "تم",
+                        text = stringResource(R.string.action_done),
                         fontFamily = Cairo,
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp,
@@ -476,6 +478,8 @@ private fun HistoryHost(vm: GameViewModel) {
 private fun UndoHost(vm: GameViewModel) {
     var visible by remember { mutableStateOf(false) }
     var label by remember { mutableStateOf("") }
+    val removedLabel = stringResource(R.string.undo_removed)
+    val editedLabel = stringResource(R.string.undo_edited)
 
     LaunchedEffect(vm.lastAction, vm.phase) {
         val action = vm.lastAction
@@ -483,8 +487,8 @@ private fun UndoHost(vm: GameViewModel) {
             visible = false
         } else {
             label = when (action) {
-                is GameViewModel.UndoAction.Removed -> "اتحذفت جولة"
-                is GameViewModel.UndoAction.Edited -> "اتعدلت جولة"
+                is GameViewModel.UndoAction.Removed -> removedLabel
+                is GameViewModel.UndoAction.Edited -> editedLabel
             }
             visible = true
             delay(2000)
@@ -515,15 +519,16 @@ private fun UndoHost(vm: GameViewModel) {
                 )
                 Spacer(Modifier.width(14.dp))
                 Text(
-                    text = "تراجع",
+                    text = stringResource(R.string.action_undo),
                     modifier = Modifier
+                        .heightIn(min = 48.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .clickable {
+                        .clickable(onClickLabel = stringResource(R.string.undo_label)) {
                             vm.undoLastAction()
                             visible = false
                         }
                         .testTag("undo-action")
-                        .padding(horizontal = 6.dp, vertical = 4.dp),
+                        .padding(horizontal = 10.dp, vertical = 14.dp),
                     fontFamily = Cairo,
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp,
@@ -598,7 +603,7 @@ private fun VictoryPopup(vm: GameViewModel, winner: Side, winnerIndex: Int, onNe
             }
             Spacer(Modifier.height(12.dp))
             Text(
-                text = "الفائز",
+                text = stringResource(R.string.winner_kicker),
                 fontFamily = Cairo,
                 fontSize = 12.sp,
                 color = slot.onSurface.copy(alpha = 0.75f)
@@ -645,7 +650,7 @@ private fun VictoryPopup(vm: GameViewModel, winner: Side, winnerIndex: Int, onNe
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "شارك كارت الفوز",
+                    text = stringResource(R.string.action_share_card),
                     fontFamily = Cairo,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
@@ -668,7 +673,7 @@ private fun VictoryPopup(vm: GameViewModel, winner: Side, winnerIndex: Int, onNe
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "جولة جديدة",
+                        text = stringResource(R.string.action_new_round),
                         fontFamily = Cairo,
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp,
@@ -688,7 +693,7 @@ private fun VictoryPopup(vm: GameViewModel, winner: Side, winnerIndex: Int, onNe
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "نفس اللاعبين",
+                        text = stringResource(R.string.action_same_players),
                         fontFamily = Cairo,
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp,
@@ -700,14 +705,14 @@ private fun VictoryPopup(vm: GameViewModel, winner: Side, winnerIndex: Int, onNe
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(44.dp)
+                    .height(48.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .clickable { shareResultText(context, cardData) }
+                    .clickable(onClickLabel = stringResource(R.string.action_share_text_label)) { shareResultText(context, cardData) }
                     .testTag("share-text"),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "شارك كنص",
+                    text = stringResource(R.string.action_share_text),
                     fontFamily = Cairo,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
@@ -735,7 +740,7 @@ private fun VictoryPopup(vm: GameViewModel, winner: Side, winnerIndex: Int, onNe
                         .padding(20.dp)
                 ) {
                     Text(
-                        text = "كارت المشاركة",
+                        text = stringResource(R.string.share_card_title),
                         modifier = Modifier.fillMaxWidth(),
                         textAlign = TextAlign.Right,
                         fontFamily = Cairo,
@@ -782,7 +787,7 @@ private fun VictoryPopup(vm: GameViewModel, winner: Side, winnerIndex: Int, onNe
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "إلغاء",
+                            text = stringResource(R.string.action_cancel),
                             fontFamily = Cairo,
                             fontSize = 14.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant

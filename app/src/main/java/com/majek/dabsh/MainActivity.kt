@@ -28,6 +28,7 @@ import androidx.navigation.compose.rememberNavController
 import com.majek.dabsh.ui.components.AppFrame as Frame
 import com.majek.dabsh.ui.GameBoardScreen
 import com.majek.dabsh.ui.AdsHost
+import com.majek.dabsh.ui.CrashNotice
 import com.majek.dabsh.ui.GameOverlays
 import com.majek.dabsh.ui.ModeScreen
 import com.majek.dabsh.ui.PlayerNamesScreen
@@ -72,6 +73,7 @@ class MainActivity : ComponentActivity() {
                         val nav = rememberNavController()
                         Box(Modifier.fillMaxSize()) {
                             DabshNavHost(nav, viewModel)
+                            CrashNotice()
                             GameOverlays(
                                 vm = viewModel,
                                 onNewRound = {
