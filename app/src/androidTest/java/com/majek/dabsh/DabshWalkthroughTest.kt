@@ -473,6 +473,7 @@ class DabshWalkthroughTest {
     @Test
     fun i_targetChangeMidGame() {
         step("target-changed-mid-game") {
+            awaitMode()
             startSolo(listOf("أحمد", "سارة"), 100)
             addRound(0, "20")
             shot("board-before-target-change")

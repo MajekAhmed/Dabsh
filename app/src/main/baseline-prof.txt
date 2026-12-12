@@ -1,33 +1,37 @@
 # Baseline profile for Dabsh.
 #
-# What this is: the methods Android compiles ahead of time when the app installs, so the first
+# What this is: the classes Android compiles ahead of time when the app installs, so the first
 # launch and the first board do not pay for JIT. These rules are written by hand for the app's own
-# classes and the Compose entry points every screen goes through. A profile taken from a real run
-# on a device (macrobenchmark) is the better version of this file and can replace it later.
+# classes, one rule per class. A profile taken from a real run on a device (macrobenchmark) is the
+# better version of this file and can replace it later.
+#
+# One rule per class, and no HSP flags on them: a class rule takes no flags (the profile parser
+# rejects them), and "->*" method wildcards crash AGP's expansion step. A class rule still puts
+# the class in the profile, so it is verified and initialised ahead of time.
 #
 # The path: application, splash, mode screen, board.
 
-HSPLcom/majek/dabsh/MainActivity;->*
-HSPLcom/majek/dabsh/DabshApplication;->*
-HSPLcom/majek/dabsh/CrashLog;->*
-HSPLcom/majek/dabsh/model/Side;->*
-HSPLcom/majek/dabsh/viewmodel/GameViewModel;->*
-HSPLcom/majek/dabsh/ui/MainActivityKt;->*
-HSPLcom/majek/dabsh/ui/Route;->*
-HSPLcom/majek/dabsh/ui/SplashScreenKt;->*
-HSPLcom/majek/dabsh/ui/ModeScreenKt;->*
-HSPLcom/majek/dabsh/ui/GameBoardScreenKt;->*
-HSPLcom/majek/dabsh/ui/GameOverlaysKt;->*
-HSPLcom/majek/dabsh/ui/PlayerNamesScreenKt;->*
-HSPLcom/majek/dabsh/ui/TeamNamesScreenKt;->*
-HSPLcom/majek/dabsh/ui/TargetScreenKt;->*
-HSPLcom/majek/dabsh/ui/PrivacyPolicyScreenKt;->*
-HSPLcom/majek/dabsh/ui/CrashNoticeKt;->*
-HSPLcom/majek/dabsh/ui/theme/ThemeKt;->*
-HSPLcom/majek/dabsh/ui/theme/PlayerColorsKt;->*
-HSPLcom/majek/dabsh/ui/components/CommonKt;->*
-HSPLcom/majek/dabsh/ui/components/DabshIconsKt;->*
-HSPLcom/majek/dabsh/ui/components/AppFrameKt;->*
-HSPLcom/majek/dabsh/ui/components/AutoSizeTextKt;->*
-HSPLcom/majek/dabsh/ui/components/SplitPreviewKt;->*
-HSPLcom/majek/dabsh/utils/ShareUtilsKt;->*
+Lcom/majek/dabsh/MainActivity;
+Lcom/majek/dabsh/DabshApplication;
+Lcom/majek/dabsh/CrashLog;
+Lcom/majek/dabsh/model/Side;
+Lcom/majek/dabsh/viewmodel/GameViewModel;
+Lcom/majek/dabsh/ui/MainActivityKt;
+Lcom/majek/dabsh/ui/Route;
+Lcom/majek/dabsh/ui/SplashScreenKt;
+Lcom/majek/dabsh/ui/ModeScreenKt;
+Lcom/majek/dabsh/ui/GameBoardScreenKt;
+Lcom/majek/dabsh/ui/GameOverlaysKt;
+Lcom/majek/dabsh/ui/PlayerNamesScreenKt;
+Lcom/majek/dabsh/ui/TeamNamesScreenKt;
+Lcom/majek/dabsh/ui/TargetScreenKt;
+Lcom/majek/dabsh/ui/PrivacyPolicyScreenKt;
+Lcom/majek/dabsh/ui/CrashNoticeKt;
+Lcom/majek/dabsh/ui/theme/ThemeKt;
+Lcom/majek/dabsh/ui/theme/PlayerColorsKt;
+Lcom/majek/dabsh/ui/components/CommonKt;
+Lcom/majek/dabsh/ui/components/DabshIconsKt;
+Lcom/majek/dabsh/ui/components/AppFrameKt;
+Lcom/majek/dabsh/ui/components/AutoSizeTextKt;
+Lcom/majek/dabsh/ui/components/SplitPreviewKt;
+Lcom/majek/dabsh/utils/ShareUtilsKt;
