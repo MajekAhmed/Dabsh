@@ -101,7 +101,7 @@ jobs:
           keytool -printcert -jarfile "$APK" | grep -iE "Owner:|SHA256:" | head -4
           sha256sum "$APK"
 
-      - name: فحص الأبك: مفيش إذن إنترنت ولا كود إعلانات
+      - name: "فحص الأبك: مفيش إذن إنترنت ولا كود إعلانات"
         run: bash scripts/ci/noads-apk-check.sh app/build/outputs/apk/release/app-release.apk
 
       - name: رفع AAB
