@@ -125,7 +125,7 @@ class DabshWalkthroughTest {
         awaitTag("players-${names.size}")
         rule.onNodeWithTag("players-${names.size}").performClick()
         names.forEachIndexed { i, name ->
-            rule.onNodeWithTag("name-$i").performTextInput(name)
+            rule.onNodeWithTag("name-$i").performTextReplacement(name)
         }
         closeKeyboard()
         rule.onNodeWithTag("names-next").performClick()
@@ -138,8 +138,8 @@ class DabshWalkthroughTest {
         rule.onNodeWithTag("mode-teams").performClick()
         rule.onNodeWithTag("mode-next").performClick()
         awaitTag("team-0")
-        rule.onNodeWithTag("team-0").performTextInput(first)
-        rule.onNodeWithTag("team-1").performTextInput(second)
+        rule.onNodeWithTag("team-0").performTextReplacement(first)
+        rule.onNodeWithTag("team-1").performTextReplacement(second)
         closeKeyboard()
         rule.onNodeWithTag("teams-next").performClick()
         typeTarget(target)
@@ -212,8 +212,8 @@ class DabshWalkthroughTest {
             rule.onNodeWithTag("mode-next").performClick()
             awaitTag("players-2")
             rule.onNodeWithTag("players-2").performClick()
-            rule.onNodeWithTag("name-0").performTextInput("أحمد")
-            rule.onNodeWithTag("name-1").performTextInput("محمود")
+            rule.onNodeWithTag("name-0").performTextReplacement("أحمد")
+            rule.onNodeWithTag("name-1").performTextReplacement("محمود")
             closeKeyboard()
             settle(300)
         }
@@ -307,8 +307,8 @@ class DabshWalkthroughTest {
             rule.onNodeWithTag("mode-teams").performClick()
             rule.onNodeWithTag("mode-next").performClick()
             awaitTag("team-0")
-            rule.onNodeWithTag("team-0").performTextInput("الفهود")
-            rule.onNodeWithTag("team-1").performTextInput("النسور")
+            rule.onNodeWithTag("team-0").performTextReplacement("الفهود")
+            rule.onNodeWithTag("team-1").performTextReplacement("النسور")
             closeKeyboard()
         }
 

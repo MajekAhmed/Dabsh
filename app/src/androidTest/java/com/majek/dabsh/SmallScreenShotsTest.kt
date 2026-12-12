@@ -103,7 +103,7 @@ class SmallScreenShotsTest {
         awaitTag("players-4")
         rule.onNodeWithTag("players-4").performClick()
         listOf("أحمد عبد الرحمن", "محمود", "سامح", "مصطفى").forEachIndexed { i, name ->
-            rule.onNodeWithTag("name-$i").performTextInput(name)
+            rule.onNodeWithTag("name-$i").performTextReplacement(name)
         }
         closeKeyboard()
         shot("names-four-players")
@@ -138,8 +138,8 @@ class SmallScreenShotsTest {
         rule.onNodeWithTag("mode-teams").performClick()
         rule.onNodeWithTag("mode-next").performClick()
         awaitTag("team-0")
-        rule.onNodeWithTag("team-0").performTextInput("الفهود السريعة")
-        rule.onNodeWithTag("team-1").performTextInput("النسور")
+        rule.onNodeWithTag("team-0").performTextReplacement("الفهود السريعة")
+        rule.onNodeWithTag("team-1").performTextReplacement("النسور")
         closeKeyboard()
         shot("teams-names-small")
 

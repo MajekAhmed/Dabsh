@@ -103,7 +103,7 @@ class BoardOrientationTest {
         awaitTag("players-${names.size}")
         rule.onNodeWithTag("players-${names.size}").performClick()
         names.forEachIndexed { i, name ->
-            rule.onNodeWithTag("name-$i").performTextInput(name)
+            rule.onNodeWithTag("name-$i").performTextReplacement(name)
         }
         closeKeyboard()
         rule.onNodeWithTag("names-next").performClick()
@@ -168,8 +168,8 @@ class BoardOrientationTest {
         rule.onNodeWithTag("mode-teams").performClick()
         rule.onNodeWithTag("mode-next").performClick()
         awaitTag("team-0")
-        rule.onNodeWithTag("team-0").performTextInput("الفهود")
-        rule.onNodeWithTag("team-1").performTextInput("النسور")
+        rule.onNodeWithTag("team-0").performTextReplacement("الفهود")
+        rule.onNodeWithTag("team-1").performTextReplacement("النسور")
         closeKeyboard()
         rule.onNodeWithTag("teams-next").performClick()
         awaitTag("target-field")
