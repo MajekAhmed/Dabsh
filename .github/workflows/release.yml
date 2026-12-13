@@ -94,7 +94,9 @@ jobs:
           set -euo pipefail
           APK=app/build/outputs/apk/withAds/release/app-withAds-release.apk
           ls -l "$APK"
-          keytool -printcert -jarfile "$APK" | grep -iE "Owner:|SHA256:" | head -4
+          # v2/v3 signatures only since minSdk 24, so keytool -jarfile no longer applies.
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)
+          "$BT/apksigner" verify --print-certs "$APK" | grep -E "Signer #1 certificate (DN|SHA-256)"
           sha256sum "$APK"
 
       - name: رفع AAB
