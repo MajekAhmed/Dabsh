@@ -63,9 +63,11 @@ class DabshBaselineProfile {
 
             // One round: a player, then the keypad. Its confirm key is a check mark, so by tag.
             click(device, By.text("لاعب 1"))
-            await(device, By.text("1"))
-            click(device, By.text("1"))
-            click(device, By.text("0"))
+            // The keypad keys go by tag, not by digit: the board behind the sheet is full of "0"s
+            // and "1"s (the scores), and the sheet closed itself when a tap hit one of those.
+            await(device, By.res("key-1"))
+            click(device, By.res("key-1"))
+            click(device, By.res("key-0"))
             click(device, By.res("key-ok"))
             // The round is on the board when the keypad is gone and the score is showing.
             await(device, By.text("10"))
