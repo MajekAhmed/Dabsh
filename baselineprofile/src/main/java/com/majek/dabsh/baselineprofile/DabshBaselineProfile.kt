@@ -54,6 +54,8 @@ class DabshBaselineProfile {
             // The target: tap the card to focus the field, type the number through the shell (the
             // keyboard that opens would cover the button underneath), then start.
             click(device, By.text("الهدف"))
+            // Clear whatever the field already holds, then type the target: input text appends.
+            device.executeShellCommand("input keyevent 67 67 67 67")
             device.executeShellCommand("input text 100")
             device.waitForIdle()
             hideKeyboard(device)
@@ -65,7 +67,8 @@ class DabshBaselineProfile {
             click(device, By.text("1"))
             click(device, By.text("0"))
             click(device, By.res("key-ok"))
-            await(device, By.text("20"))
+            // The round is on the board when the keypad is gone and the score is showing.
+            await(device, By.text("10"))
         } catch (error: Throwable) {
             throw IllegalStateException(error.message + "; screen has: " + screenMap(device), error)
         }
