@@ -17,8 +17,8 @@ android {
         targetSdk = 36
         // 7 / 1.5: the ads-off flavor. `noAds` carries no ad SDK, no consent SDK, no INTERNET
         // permission and no AdMob app id; `withAds` keeps the test banner.
-        versionCode = 8
-        versionName = "1.5.1"
+        versionCode = 9
+        versionName = "1.5.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
