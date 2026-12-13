@@ -12,7 +12,8 @@ android {
 
     defaultConfig {
         applicationId = "com.majek.dabsh"
-        minSdk = 21
+        // 24, not 21: Play's automatic protection refuses a bundle below 24.
+        minSdk = 24
         targetSdk = 36
         // 7 / 1.5: the ads-off flavor. `noAds` carries no ad SDK, no consent SDK, no INTERNET
         // permission and no AdMob app id; `withAds` keeps the test banner.
