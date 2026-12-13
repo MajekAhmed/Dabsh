@@ -21,6 +21,13 @@ set +e
 ./gradlew connectedNoAdsDebugAndroidTest $GRADLE_ARGS \
   -Pandroid.testInstrumentationRunnerArguments.class=com.majek.dabsh.AdsOffTest
 status=$?
+
+# The navigation bar belongs to the system: this build used to draw التالي under it, because the
+# ad-free frame reserved no bottom inset at all. The check runs against this flavor on purpose.
+./gradlew connectedNoAdsDebugAndroidTest $GRADLE_ARGS \
+  -Pandroid.testInstrumentationRunnerArguments.class=com.majek.dabsh.NavigationBarClearanceTest
+nav_status=$?
+[ "$nav_status" -ne 0 ] && status=$nav_status
 set -e
 
 echo "===== 5. سجل التطبيق نفسه: أي أثر لمكتبة إعلانات أو موافقة؟ ====="
