@@ -101,6 +101,10 @@ android {
 }
 
 dependencies {
+    // The module that walks the app on a device; without this line the generator has nothing to
+    // run and silently produces an empty profile.
+    baselineProfile(project(":baselineprofile"))
+
     // appcompat and material stay: the XML theme parents (Theme.Material3.DayNight) come from them.
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
