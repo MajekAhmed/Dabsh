@@ -1,7 +1,12 @@
 package com.majek.dabsh.ui
 
 import android.app.Activity
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 
 /**
  * The ads-off build: the same door as `src/ads`, with nothing behind it.
@@ -20,7 +25,11 @@ object AdsHost {
 
     @Composable
     fun Strip() {
-        // No strip, no spacer, no reserved height: the screen keeps the whole window.
+        // No banner, but the navigation bar still has to be kept off the content. The ads build
+        // gets that from the spacer under its banner; without this line the ad-free build drew
+        // its buttons under the system navigation bar (the benchmark walk found التالي at
+        // y 2221-2358 with the navigation bar starting at 2274).
+        Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
     }
 
     @Composable
