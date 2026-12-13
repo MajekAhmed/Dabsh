@@ -82,7 +82,7 @@ class DabshBaselineProfile {
             val node = device.wait(Until.findObject(selector), RETRY_MS)
             if (node != null) {
                 try {
-                    node.click()
+                    tapInside(device, node)
                     device.waitForIdle()
                     return
                 } catch (error: Throwable) {
@@ -109,6 +109,19 @@ class DabshBaselineProfile {
             "tapping $selector did not reach $next; screen has: " + screenMap(device),
             last
         )
+    }
+
+    /**
+     * Taps a quarter of the way down the node instead of its centre.
+     *
+     * The screen map showed التالي at y 2221-2358 while the system navigation bar starts at 2274:
+     * the centre of the button is inside the navigation bar, and the tap goes to the system.
+     */
+    private fun tapInside(device: UiDevice, node: UiObject2) {
+        val bounds = node.visibleBounds
+        val x = bounds.centerX()
+        val y = bounds.top + (bounds.height() / 4).coerceAtLeast(1)
+        device.click(x, y)
     }
 
     /** Escape closes the keyboard without leaving the screen, unlike a back press. */
