@@ -95,8 +95,11 @@ jobs:
           APK=app/build/outputs/apk/withAds/release/app-withAds-release.apk
           ls -l "$APK"
           # v2/v3 signatures only since minSdk 24, so keytool -jarfile no longer applies.
-          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)
-          "$BT/apksigner" verify --print-certs "$APK" | grep -E "Signer #1 certificate (DN|SHA-256)"
+          # ANDROID_HOME is not exported to this step; the SDK lives where the setup step put it.
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER=$(find "$SDK_ROOT/build-tools" -name apksigner -type f | sort | tail -1)
+          echo "apksigner: $APKSIGNER"
+          "$APKSIGNER" verify --print-certs "$APK" | grep -E "Signer #1 certificate (DN|SHA-256)"
           sha256sum "$APK"
 
       - name: رفع AAB

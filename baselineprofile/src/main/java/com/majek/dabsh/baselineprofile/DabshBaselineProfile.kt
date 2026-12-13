@@ -41,23 +41,27 @@ class DabshBaselineProfile {
         try {
             // The splash hands over to the mode screen on its own; a cold start is the slowest
             // thing here, so this one waits the longest.
-            tap(device, "mode-solo")
-            tap(device, "mode-next")
-            tap(device, "players-2")
-            tap(device, "names-next")
+            tapUntil(device, "mode-solo", "mode-next")
+            tapUntil(device, "mode-next", "players-2")
+            tapUntil(device, "players-2", "names-next")
+            // A screen that is still sliding in takes the tap and loses it, so each navigation tap
+            // is retried until the next screen is actually there.
+            tapUntil(device, "names-next", "target-card", "target-field")
 
             // The target screen: tap the card to focus the field, type the number, and the screen
             // scrolls itself to the start button once the number is one the game can use.
             tapAny(device, "target-card", "target-field")
             device.executeShellCommand("input text 100")
             device.waitForIdle()
-            tap(device, "start")
+            tapUntil(device, "start", "player-0")
 
-            // One round on the board: a player, then the keypad.
+            // One round on the board: a player, then the keypad. The keypad does not change the
+            // screen, so those taps are plain taps with a moment to land.
             tap(device, "player-0")
-            tap(device, "key-1")
-            tap(device, "key-0")
-            tap(device, "key-ok")
+            listOf("key-1", "key-0", "key-ok").forEach { key ->
+                tap(device, key)
+                Thread.sleep(250)
+            }
             device.waitForIdle()
         } catch (error: Throwable) {
             // Leave a map of the screen behind: the failure message alone never says which screen
@@ -71,6 +75,31 @@ class DabshBaselineProfile {
         requireNotNull(device.wait(Until.findObject(By.res(tag)), TIMEOUT_MS)) {
             "no node with the tag $tag; screen has: " + screenMap(device)
         }
+
+    /**
+     * Taps a tag and waits for the next screen, retrying when the tap lands mid-animation.
+     *
+     * The first version tapped once and then waited 25 seconds for a screen that was never coming:
+     * the tap had landed while the screen was still sliding in.
+     */
+    private fun tapUntil(device: UiDevice, tag: String, vararg next: String) {
+        var last: Throwable? = null
+        repeat(3) {
+            try {
+                wait(device, tag).click()
+                device.waitForIdle()
+            } catch (error: Throwable) {
+                last = error
+            }
+            for (target in next) {
+                if (device.wait(Until.findObject(By.res(target)), RETRY_MS) != null) return
+            }
+        }
+        throw IllegalStateException(
+            "tapping $tag did not reach ${next.joinToString()}; screen has: " + screenMap(device),
+            last
+        )
+    }
 
     /** Some screens expose one tag or the other depending on how the node is merged. */
     private fun tapAny(device: UiDevice, vararg tags: String) {
@@ -109,5 +138,6 @@ class DabshBaselineProfile {
     private companion object {
         const val PACKAGE = "com.majek.dabsh"
         const val TIMEOUT_MS = 25_000L
+        const val RETRY_MS = 4_000L
     }
 }
