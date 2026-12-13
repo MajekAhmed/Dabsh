@@ -43,6 +43,9 @@ class DabshBaselineProfile {
         try {
             // The splash hands over to the mode screen on its own.
             await(device, By.text("اختار طريقة اللعب"))
+            // A keyboard left open by the previous iteration shrinks the screen and swallows taps
+            // on anything near the bottom, which is exactly where the next button sits.
+            hideKeyboard(device)
 
             click(device, By.text("فردي"))
             clickUntil(device, By.text("التالي"), By.text("أسماء اللاعبين"))
@@ -53,6 +56,7 @@ class DabshBaselineProfile {
             click(device, By.text("الهدف"))
             device.executeShellCommand("input text 100")
             device.waitForIdle()
+            hideKeyboard(device)
             clickUntil(device, By.text("ابدأ الجولة"), By.text("لاعب 1"))
 
             // One round: a player, then the keypad. Its confirm key is a check mark, so by tag.
@@ -107,10 +111,18 @@ class DabshBaselineProfile {
         )
     }
 
-    /** What is actually on the screen, for the failure message. */
+    /** Escape closes the keyboard without leaving the screen, unlike a back press. */
+    private fun hideKeyboard(device: UiDevice) {
+        runCatching { device.executeShellCommand("input keyevent 111") }
+        device.waitForIdle()
+    }
+
+    /** What is actually on the screen, with where it sits, for the failure message. */
     private fun screenMap(device: UiDevice): String = runCatching {
-        device.findObjects(By.pkg(PACKAGE)).take(40).joinToString(" | ") { node ->
-            "${node.resourceName ?: "-"}=${node.text ?: "-"}"
+        val screen = "${device.displayWidth}x${device.displayHeight}: "
+        screen + device.findObjects(By.pkg(PACKAGE)).take(40).joinToString(" | ") { node ->
+            val bounds = node.visibleBounds
+            "${node.resourceName ?: "-"}=${node.text ?: "-"}@${bounds.left},${bounds.top},${bounds.right},${bounds.bottom}"
         }
     }.getOrDefault("(dump failed)")
 
