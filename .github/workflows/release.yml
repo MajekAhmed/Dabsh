@@ -99,7 +99,11 @@ jobs:
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           APKSIGNER=$(find "$SDK_ROOT/build-tools" -name apksigner -type f | sort | tail -1)
           echo "apksigner: $APKSIGNER"
-          "$APKSIGNER" verify --print-certs "$APK" | grep -E "Signer #1 certificate (DN|SHA-256)"
+          # Print whatever apksigner says before judging it: a silent grep hid its own failure.
+          "$APKSIGNER" verify --print-certs "$APK" > "$RUNNER_TEMP/apk-signature.txt" 2>&1 || true
+          cat "$RUNNER_TEMP/apk-signature.txt"
+          grep -qi "deb2a3e020538cb1521a192184e9e8a22b865a11c8488405b5c6f1ff65939e9d" "$RUNNER_TEMP/apk-signature.txt" \
+            || { echo "::error::the APK is not signed with the Dabsh upload key"; exit 1; }
           sha256sum "$APK"
 
       - name: رفع AAB
