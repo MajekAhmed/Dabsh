@@ -48,7 +48,7 @@ class DabshBaselineProfile {
 
             // The target screen: tap the card to focus the field, type the number, and the screen
             // scrolls itself to the start button once the number is one the game can use.
-            tap(device, "target-card")
+            tapAny(device, "target-card", "target-field")
             device.executeShellCommand("input text 100")
             device.waitForIdle()
             tap(device, "start")
@@ -69,8 +69,37 @@ class DabshBaselineProfile {
 
     private fun wait(device: UiDevice, tag: String): UiObject2 =
         requireNotNull(device.wait(Until.findObject(By.res(tag)), TIMEOUT_MS)) {
-            "no node with the tag $tag"
+            "no node with the tag $tag; screen has: " + screenMap(device)
         }
+
+    /** Some screens expose one tag or the other depending on how the node is merged. */
+    private fun tapAny(device: UiDevice, vararg tags: String) {
+        val deadline = System.currentTimeMillis() + TIMEOUT_MS
+        while (System.currentTimeMillis() < deadline) {
+            for (tag in tags) {
+                val node = device.findObject(By.res(tag))
+                if (node != null) {
+                    node.click()
+                    device.waitForIdle()
+                    return
+                }
+            }
+            Thread.sleep(200)
+        }
+        throw IllegalStateException(
+            "none of ${tags.joinToString()} appeared; screen has: " + screenMap(device)
+        )
+    }
+
+    /**
+     * What is actually on the screen, for the failure message. A failed step used to say only
+     * which tag was missing, which never told us which screen the walk had reached.
+     */
+    private fun screenMap(device: UiDevice): String = runCatching {
+        device.findObjects(By.pkg(PACKAGE)).take(40).joinToString(" | ") { node ->
+            "${node.resourceName ?: "-"}=${node.text ?: "-"}"
+        }
+    }.getOrDefault("(dump failed)")
 
     private fun tap(device: UiDevice, tag: String) {
         wait(device, tag).click()
