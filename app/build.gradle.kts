@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     id("org.jetbrains.kotlin.plugin.compose")
+    // Generates a baseline profile from a real run on a device (see :baselineprofile).
+    alias(libs.plugins.androidx.baselineprofile)
 }
 
 android {

@@ -1,0 +1,19 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.majek.dabsh.baselineprofile-mergeNoAdsBenchmarkReleaseResources-16:/values-kn/values-kn.xml",
+            "map": [
+                {
+                    "source": "/home/sandbox/.gradle/caches/8.13/transforms/b79249cd48461545437b27e2388b8ab6/transformed/core-1.9.0/res/values-kn/values-kn.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "100",
+                        "endOffsets": "151"
+                    }
+                }
+            ]
+        }
+    ]
+}

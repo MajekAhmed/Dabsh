@@ -1,0 +1,65 @@
+name: Dabsh — بروفايل البداية من تشغيل حقيقي
+
+# Manual on purpose: this starts an emulator, walks the app and writes a new baseline profile.
+# It is not something to run on every push.
+on:
+  workflow_dispatch:
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: تثبيت Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: 17
+
+      - name: تمكين KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
+      - uses: gradle/actions/setup-gradle@v3
+
+      - run: chmod +x gradlew
+
+      - name: الأسماء المتاحة للبروفايل
+        run: ./gradlew :app:tasks --all --console=plain | grep -i baseline
+
+      # API 33 AOSP: baseline profiles need 28+, and 33+ can generate without root.
+      - name: تشغيل المحاكي وتوليد البروفايل
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -camera-back none -gpu swiftshader_indirect
+          script: |
+            ./gradlew :app:generateNoAdsReleaseBaselineProfile --no-daemon --stacktrace
+            ./gradlew :app:copyNoAdsReleaseBaselineProfileIntoSrc --no-daemon
+
+      - name: النسخة المولّدة
+        run: |
+          set -e
+          FILE=$(find app/src -path '*generated/baselineProfiles/baseline-prof.txt' | head -1)
+          echo "generated: $FILE"
+          wc -l "$FILE"
+          head -5 "$FILE"
+          cp "$FILE" /tmp/baseline-prof-generated.txt
+          echo "--- hand-written vs generated ---"
+          wc -l app/src/main/baseline-prof.txt || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dabsh-baseline-profile
+          path: /tmp/baseline-prof-generated.txt
+          if-no-files-found: error

@@ -23,3 +23,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Dabsh"
 include(":app")
+include(":baselineprofile")

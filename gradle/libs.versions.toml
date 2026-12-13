@@ -4,6 +4,10 @@ agp = "8.12.0"
 coreKtxVersion = "1.12.0"
 datastorePreferences = "1.1.7"
 profileinstaller = "1.4.1"
+benchmarkMacro = "1.4.1"
+baselineProfilePlugin = "1.4.1"
+testRunner = "1.7.0"
+uiautomator = "2.3.0"
 playServicesAds = "23.6.0"
 ump = "3.2.0"
 kotlin = "2.0.21"
@@ -26,6 +30,10 @@ androidx-activity-compose = { module = "androidx.activity:activity-compose", ver
 androidx-animation = { module = "androidx.compose.animation:animation" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-core-ktx-v1120 = { module = "androidx.core:core-ktx", version.ref = "coreKtxVersion" }
+androidx-benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "benchmarkMacro" }
+androidx-test-runner = { module = "androidx.test:runner", version.ref = "testRunner" }
+androidx-test-rules = { module = "androidx.test:rules", version.ref = "testRunner" }
+androidx-test-uiautomator-bench = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }
 androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileinstaller" }
 androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastorePreferences" }
 play-services-ads = { module = "com.google.android.gms:play-services-ads", version.ref = "playServicesAds" }
@@ -48,4 +56,6 @@ androidx-foundation = { group = "androidx.compose.foundation", name = "foundatio
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+android-test = { id = "com.android.test", version.ref = "agp" }
+androidx-baselineprofile = { id = "androidx.baselineprofile", version.ref = "baselineProfilePlugin" }
 
