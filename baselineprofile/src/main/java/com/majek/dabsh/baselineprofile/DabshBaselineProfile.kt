@@ -33,7 +33,8 @@ class DabshBaselineProfile {
 
         val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
 
-        // The splash hands over to the mode screen on its own.
+        // The splash hands over to the mode screen on its own; give a cold start its time.
+        wait(device, "mode-solo")
         tap(device, "mode-solo")
         tap(device, "mode-next")
         tap(device, "players-2")
@@ -58,8 +59,11 @@ class DabshBaselineProfile {
         device.waitForIdle()
     }
 
+    // Compose exposes a testTag as the node's resource id verbatim, with no package prefix, so
+    // By.res takes the tag alone. (By.res(package, id) would look for "package:id/tag" and never
+    // find it, which is how the first run died.)
     private fun wait(device: UiDevice, tag: String) =
-        requireNotNull(device.wait(Until.findObject(By.res(PACKAGE, tag)), TIMEOUT_MS)) {
+        requireNotNull(device.wait(Until.findObject(By.res(tag)), TIMEOUT_MS)) {
             "no node with the tag $tag"
         }
 
@@ -70,6 +74,6 @@ class DabshBaselineProfile {
 
     private companion object {
         const val PACKAGE = "com.majek.dabsh"
-        const val TIMEOUT_MS = 10_000L
+        const val TIMEOUT_MS = 25_000L
     }
 }
